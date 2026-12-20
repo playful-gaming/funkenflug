@@ -2,6 +2,8 @@ import {
   createPlayersFromInput,
   createInitialState,
   setBaseContact,
+  setBaseKinks,
+  markBaseCheckinComplete,
   saveStageCheckin,
   evaluateStageCheckin,
   computeStageMatches,
@@ -557,13 +559,13 @@ function makeDemoState() {
   const [janina, tom, lisa, ben] = sSw.players;
   const s5DeckJ = buildSwipeDeckForPlayer(sSw, 5, janina, [], prepareWishOffersForStage(sSw, 5), ['p2', 'p3', 'p4']);
   const q5J = s5DeckJ.map((c) => c.question).join(' | ');
-  assert(q5J.includes('Ben einen blasen'), 'Stage 5 swipe shows Janina active phrase for Ben (blasen)');
-  assert(q5J.includes('Von Ben geleckt werden'), 'Stage 5 swipe shows Janina active phrase for receiving oral from Ben');
+  assert(q5J.includes('Ben einen zu blasen?'), 'Stage 5 swipe shows Janina active question for Ben (blasen)');
+  assert(q5J.includes('von Ben geleckt zu werden?'), 'Stage 5 swipe shows Janina active question for receiving oral from Ben');
   const wc5Count = s5DeckJ.filter((c) => c.phase === 'hot').length;
-  assert(wc5Count >= 2 && wc5Count <= 3 && s5DeckJ.length <= 8, `Stage 5 swipe has 2–3 rotating wildcards and stays <= 8 total (got ${wc5Count} wildcards, ${s5DeckJ.length} total)`);
+  assert(wc5Count >= 2 && wc5Count <= 3 && s5DeckJ.length <= 8, `Stage 5 swipe has 2–3 rotating Geheimfunken and stays <= 8 total (got ${wc5Count}, ${s5DeckJ.length} total)`);
 
   const s4DeckT = buildSwipeDeckForPlayer(sSw, 4, tom, [], prepareWishOffersForStage(sSw, 4), ['p1', 'p3', 'p4']);
-  assert(s4DeckT.some((c) => c.question === 'Lisa fingern'), 'Stage 4 swipe shows Tom active phrase for fingering Lisa');
+  assert(s4DeckT.some((c) => c.question === '… Lisa zu fingern?'), 'Stage 4 swipe shows Tom active question for fingering Lisa');
   assert(s4DeckT.every((c) => !/\([^)]+\)/.test(c.question)), 'Stage 4 swipe questions have zero parentheses');
 
   // C. Secret Consent Chain end-to-end: Player 1 proposes -> later player gets disguised follow-up -> YES unlocks, NO blocks!
@@ -651,16 +653,16 @@ function makeDemoState() {
   });
   assert(!hasBareConsent(sBare, 6), 'Partner bare veto strictly blocks Ohne Kondom even with 4/4 votes');
 
-  // F. Expanded Stage 3 clothed make-out pool (10 variants) + Anti-AI cliché check
+  // F. Expanded Stage 3 clothed make-out & breast-tease pool (12 variants) + Anti-AI cliché check
   const [p1, p2, p3, p4] = sBare.players;
   const s3Titles = new Set();
-  for (let v = 0; v < 10; v++) {
+  for (let v = 0; v < 12; v++) {
     const c = buildStage3TouchScene(p1, p4, p2, p3, v, { beforeFirstKiss: true });
     s3Titles.add(c.title);
     const text = (c.paragraphs || []).join(' ');
     assert(!/Sidequest für|genießt die Spannung|warmes Danach/i.test(text), `Stage 3 variant ${v} is free of AI clichés`);
   }
-  assert(s3Titles.size === 10, `Stage 3 clothed touch pool has 10 distinct scenes (got ${s3Titles.size})`);
+  assert(s3Titles.size === 12, `Stage 3 clothed touch pool has 12 distinct scenes (got ${s3Titles.size})`);
 
   // G. Final polish checks: warm first swipe card, all 16 chains render, partner vetos block chains,
   //    bare veto blocks wish_s6_w6_bare_ok, Stage 2 moveCouch/flirtBets take real effect, Bi decks <= 8!
@@ -798,6 +800,51 @@ function makeDemoState() {
   const reS2 = buildStage2Cards(sPol.players, { willingTo2: sPol.players, clothing: sPol.clothing, openCrossPairs: [[sPol.players[0], sPol.players[3]]], reunion: true });
   assert(!reS2.some((c) => c.id === 's2_kiss_type' || c.id === 's2_kopfkino'), 'Reunion Stage 2 filters first-time cards');
   assert(reS2.some((c) => c.id === 's2_re_repeat'), 'Reunion Stage 2 adds reunion-specific cards');
+
+  // I. Playtest Feedback Upgrade Suite:
+  // 1) Every imagine question across Stages 2–7 is a real German question ending with '?' and zero target_multi!
+  const sQ = makeDemoState();
+  setBaseContact(sQ, 'p1', { p3: 'yes', p4: 'yes' });
+  for (const st of [2, 3, 4, 5, 6, 7]) {
+    const d = buildSwipeDeckForPlayer(sQ, st, sQ.players[0], [], prepareWishOffersForStage(sQ, st), ['p2', 'p3', 'p4']);
+    const imagineCards = d.filter((c) => c.phase === 'imagine');
+    assert(imagineCards.every((c) => c.question.endsWith('?')), `Stage ${st} imagine cards are all proper questions ending in '?'`);
+    assert(!d.some((c) => c.kind === 'target_multi'), `Stage ${st} never bundles X & Y into target_multi`);
+    const hotCards = d.filter((c) => c.phase === 'hot');
+    assert(hotCards.every((c) => c.badge.startsWith('Geheimfunke')), `Stage ${st} hot cards use Geheimfunke instead of Wildcard`);
+  }
+
+  // 2) Secret chain & wish cards NEVER reveal secret match status on their played badge!
+  for (const { t, st } of all16Templates) {
+    const chCard = buildChainCard({ id: `badge_${t}`, stage: st, template: t, roles: { a: 'p1', b: 'p4', c: 'p2' } }, sPol.players, getP);
+    assert(!/Match|Geheim|Wildcard/i.test(chCard.badge), `Chain "${t}" hides secret match badge (got "${chCard.badge}")`);
+  }
+  const sampleWish = buildWishCard(3, 'w3_lingerie_tease', sPol.players, [sPol.players[0], sPol.players[3]], getP);
+  assert(!/Geheimwunsch|Match/i.test(sampleWish.badge), `Wish card hides secret wish badge (got "${sampleWish.badge}")`);
+  assert(!/bewusst anlassen/i.test(sampleWish.lead), 'Lingerie wish card no longer uses lame "bewusst anlassen" wording');
+
+  // 3) Early Base Kinks activate Stage 2 & Stage 3 Kink cards + dedicated lingerie Kink scenes!
+  const sKinkBase = makeDemoState();
+  for (const p of sKinkBase.players) {
+    setBaseKinks(sKinkBase, p.id, { bdsm: true, spank: true, lingerie: true, voyeur: true });
+  }
+  markBaseCheckinComplete(sKinkBase);
+  assert(sKinkBase.kinksAsked === true, 'markBaseCheckinComplete sets kinksAsked right after opening check-in');
+  const k2 = buildKinkCards(2, sKinkBase.players, computeActiveKinks(sKinkBase), [[sKinkBase.players[0], sKinkBase.players[3]]], getP, [], new Set(), sKinkBase.kinks);
+  const k3 = buildKinkCards(3, sKinkBase.players, computeActiveKinks(sKinkBase), [[sKinkBase.players[0], sKinkBase.players[3]]], getP, [], new Set(), sKinkBase.kinks);
+  const k4 = buildKinkCards(4, sKinkBase.players, computeActiveKinks(sKinkBase), [[sKinkBase.players[0], sKinkBase.players[3]]], getP, [], new Set(), sKinkBase.kinks);
+  assert(k2.length >= 3 && k3.length >= 3, `Base kinks generate early Kink cards in S2 (${k2.length}) & S3 (${k3.length})`);
+  assert(k4.some((c) => c.id.startsWith('kink_lingerie_s4_')), 'Dedicated lingerie Kink card fires in Stage 4');
+
+  // 4) Expanded pools (+20%): Stage 1 >= 36, Stage 2 >= 24 (incl. 5-Minuten naughty question), dedicated breast scenes!
+  const s1Expanded = buildStage1Cards(sPol.players, 0, { reunion: false });
+  const s2Expanded = buildStage2Cards(sPol.players, { willingTo2: sPol.players, clothing: sPol.clothing, openCrossPairs: [[sPol.players[0], sPol.players[3]]] });
+  assert(s1Expanded.length >= 36, `Stage 1 pool expanded to ${s1Expanded.length} cards (>= 36)`);
+  assert(s2Expanded.length >= 24, `Stage 2 pool expanded to ${s2Expanded.length} cards (>= 24)`);
+  assert(s2Expanded.some((c) => c.id === 's2_five_min_climax'), 'Stage 2 includes naughty 5-minute climax question');
+  assert(s2Expanded.filter((c) => c.type === 'risk').every((c) => c.riskLabelA && c.riskLabelB), 'All Stage 2 choice cards have explicit labels');
+  const breastCard = buildStage3TouchScene(sPol.players[3], sPol.players[0], sPol.players[2], sPol.players[1], 5);
+  assert(/Brüste/i.test(breastCard.paragraphs.join(' ')), 'Stage 3 includes dedicated breast exploration for female receiver');
 }
 
 print(`ALL ${passed} TESTS PASSED`);
