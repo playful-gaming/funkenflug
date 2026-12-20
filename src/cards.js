@@ -47,7 +47,7 @@ export const KINKS = [
   { key: 'cuckold', label: 'Cuckold / Hotwife' },
   { key: 'anal', label: 'Anal' },
   { key: 'toys', label: 'Toys / Vibrator' },
-  { key: 'lingerie', label: 'Dessous anlassen' },
+  { key: 'lingerie', label: 'Dessous & Spitze' },
   { key: 'recording', label: 'Privates Foto / Filmen' },
 ];
 
@@ -69,7 +69,7 @@ export const WISH_POOL = {
     { key: 'w3_blindfold', label: 'Jetzt schon mit Augenbinde spielen', needsPair: true },
     { key: 'w3_four_chain', label: 'Berührungskette zu viert auf der Couch' },
     { key: 'w3_silent_two', label: 'Zwei Minuten Stille. Nur Hände und Lippen.' },
-    { key: 'w3_lingerie_tease', label: 'Dessous zeigen und bewusst anlassen' },
+    { key: 'w3_lingerie_tease', label: 'Oberteil runter, Spitze freilegen und langsam ausziehen' },
     { key: 'w3_bite_neck', label: 'Sanftes Knabbern an Hals und Ohr', needsPair: true },
   ],
   4: [
@@ -78,7 +78,7 @@ export const WISH_POOL = {
     { key: 'w4_spank', label: 'Leichtes Spanking und feste Griffe', needsPair: true, sensitive: true },
     { key: 'w4_ice_oil', label: 'Eiswürfel oder warmes Öl auf nackter Haut', needsPair: true },
     { key: 'w4_oil_pause', label: 'Warme Ölmassage zu viert im Bett' },
-    { key: 'w4_keep_lingerie', label: 'Dessous oder Strümpfe beim Vorspiel anlassen' },
+    { key: 'w4_keep_lingerie', label: 'Spitze, Träger und Verschluss langsam mit Händen & Lippen lösen' },
     { key: 'w4_toy_tease', label: 'Einen Vibrator zum Vorspiel dazunehmen', needsPair: true },
     { key: 'w4_blind_hands', label: 'Mit geschlossenen Augen raten, wessen Hände es sind', needsPair: true },
   ],
@@ -98,7 +98,7 @@ export const WISH_POOL = {
     { key: 'w6_standing', label: 'Sex im Stehen an der Wand oder vorm Spiegel', needsPair: true },
     { key: 'w6_hair_grip', label: 'Führen mit festem Griff in die Haare', needsPair: true, sensitive: true },
     { key: 'w6_bare_ok', label: 'Sex ohne Kondom', requireAll: true, pin: true },
-    { key: 'w6_lingerie_sex', label: 'Dessous oder Strümpfe beim Sex anlassen' },
+    { key: 'w6_lingerie_sex', label: 'Spitze oder Strümpfe beim Sex einfach beiseiteschieben' },
     { key: 'w6_toy_sex', label: 'Einen Vibrator beim Sex dazunehmen', needsPair: true },
     { key: 'w6_breath_pause', label: 'Kurze Öl- und Kuschelpause zwischendrin' },
   ],
@@ -117,7 +117,7 @@ const KINK_WISH_OVERRIDES = {
   4: {
     bdsm: { key: 'w4_tie_wrists', label: 'Handgelenke festhalten oder locker fesseln', needsPair: true, sensitive: true },
     toys: { key: 'w4_toy_tease', label: 'Einen Vibrator zum Vorspiel dazunehmen', needsPair: true },
-    lingerie: { key: 'w4_keep_lingerie', label: 'Dessous oder Strümpfe beim Vorspiel anlassen' },
+    lingerie: { key: 'w4_keep_lingerie', label: 'Spitze, Träger und Verschluss langsam mit Händen & Lippen lösen' },
     recording: { key: 'w4_secret_photo', label: 'Drei private Fotos beim Küssen', requireAll: true },
   },
   5: {
@@ -130,7 +130,7 @@ const KINK_WISH_OVERRIDES = {
     anal: { key: 'w6_anal_try', label: 'Anal langsam ausprobieren', needsPair: true, sensitive: true },
     bdsm: { key: 'w6_choke_light', label: 'Sanfte Hand am Hals und klare Ansagen', needsPair: true, sensitive: true },
     toys: { key: 'w6_toy_sex', label: 'Einen Vibrator beim Sex dazunehmen', needsPair: true },
-    lingerie: { key: 'w6_lingerie_sex', label: 'Dessous oder Strümpfe beim Sex anlassen' },
+    lingerie: { key: 'w6_lingerie_sex', label: 'Spitze oder Strümpfe beim Sex einfach beiseiteschieben' },
     recording: { key: 'w6_short_clip', label: 'Kurzer privater Clip beim Sex', requireAll: true },
   },
   7: {
@@ -224,7 +224,7 @@ export const STAGE_CHECKIN_CONFIG = {
   4: {
     question: 'Weiter unter den Stoff & aktives Spiel mit Händen?',
     skinTarget: 0,
-    skinLabel: 'Ganz nackt sein oder Dessous anlassen',
+    skinLabel: 'Ganz ausziehen',
     targetOptions: [
       { key: 'upperBody', label: '{name} an Brust, Bauch & Po anfassen' },
       { key: 'intimateHands', label: '{name} mit der Hand befriedigen' },
@@ -314,8 +314,8 @@ export function pr(p) {
       oralVerb: 'einen bläst',
       wantGiveHand: `Willst du ${p.name} gleich einen runterholen?`,
       wantGiveOral: `Willst du ${p.name} gleich einen blasen?`,
-      imagineGiveHand: `${p.name} einen runterholen`,
-      imagineGiveOral: `${p.name} einen blasen`,
+      imagineGiveHand: `… ${p.name} einen runterzuholen?`,
+      imagineGiveOral: `… ${p.name} einen zu blasen?`,
     };
   }
   if (p.pronoun === 'n') {
@@ -336,8 +336,8 @@ export function pr(p) {
       oralVerb: 'mit Lippen und Zunge befriedigt',
       wantGiveHand: `Willst du ${p.name} gleich gezielt im Intimbereich berühren?`,
       wantGiveOral: `Willst du ${p.name} gleich mit Mund und Zunge verwöhnen?`,
-      imagineGiveHand: `${p.name} gezielt im Intimbereich berühren`,
-      imagineGiveOral: `${p.name} mit Mund und Zunge verwöhnen`,
+      imagineGiveHand: `… ${p.name} gezielt im Intimbereich zu berühren?`,
+      imagineGiveOral: `… ${p.name} mit Mund und Zunge zu verwöhnen?`,
     };
   }
   return {
@@ -357,36 +357,42 @@ export function pr(p) {
     oralVerb: 'leckt',
     wantGiveHand: `Willst du ${p.name} gleich fingern?`,
     wantGiveOral: `Willst du ${p.name} gleich lecken?`,
-    imagineGiveHand: `${p.name} fingern`,
-    imagineGiveOral: `${p.name} lecken`,
+    imagineGiveHand: `… ${p.name} zu fingern?`,
+    imagineGiveOral: `… ${p.name} zu lecken?`,
   };
 }
 
 export function wantReceiveOralPrompt(me, giver) {
-  if (me.pronoun === 'm') return `Von ${giver.name} einen geblasen bekommen`;
-  if (me.pronoun === 'f') return `Von ${giver.name} geleckt werden`;
-  return `Von ${giver.name} mit dem Mund verwöhnt werden`;
+  if (me.pronoun === 'm') return `… von ${giver.name} einen geblasen zu bekommen?`;
+  if (me.pronoun === 'f') return `… von ${giver.name} geleckt zu werden?`;
+  return `… von ${giver.name} mit dem Mund verwöhnt zu werden?`;
 }
 
 export function kinkTwist(stage, activeKinks = {}, variant = 0) {
   if (!activeKinks) return '';
   if (stage === 4) {
-    if (activeKinks.toys && variant % 2 === 0) return ' Wer mag, holt einen Vibrator dazu. Der Partner regelt die Stufe.';
-    if (activeKinks.bdsm && variant % 2 === 1) return ' Halt dabei die Handgelenke sanft fest und sag das Tempo an.';
+    if (activeKinks.toys && variant % 3 === 0) return ' Wer mag, holt direkt einen Vibrator dazu. Der Partner regelt die Stufe.';
+    if (activeKinks.bdsm && variant % 3 === 1) return ' Halt dabei die Handgelenke fest und gib klare kurze Ansagen.';
+    if (activeKinks.spank && variant % 3 === 2) return ' Streu zwischendurch zwei feste, warme Klapse auf den Po ein.';
+    if (activeKinks.lingerie) return ' Wenn Spitze oder Träger noch an sind, schieb den Stoff nur zur Seite statt ihn auszuziehen.';
     if (activeKinks.voyeur) return ' Dreht euch so, dass die anderen freien Blick haben.';
   }
   if (stage === 5) {
-    if (activeKinks.toys && variant % 2 === 0) return ' Gern mit Auflegevibrator kombinieren.';
-    if (activeKinks.voyeur) return ' Das andere Paar darf einmal „halbes Tempo“ reinrufen.';
+    if (activeKinks.toys && variant % 3 === 0) return ' Gern direkt mit Auflegevibrator kombinieren.';
+    if (activeKinks.bdsm && variant % 3 === 1) return ' Führe mit einer Hand im Nacken oder Haar das Tempo vor.';
+    if (activeKinks.cuckold && variant % 3 === 2) return ' Halt dabei direkten Blickkontakt zum eigenen Partner und sag laut, wie gut es sich anfühlt.';
+    if (activeKinks.voyeur) return ' Das andere Paar sitzt ganz nah davor und ruft einmal „tiefer“ oder „halbes Tempo“ rein.';
   }
   if (stage === 6) {
-    if (activeKinks.toys && variant % 2 === 0) return ' Ein kleiner Vibrator darf direkt mit ins Spiel.';
-    if (activeKinks.voyeur) return ' Position so drehen, dass die anderen alles sehen.';
+    if (activeKinks.toys && variant % 3 === 0) return ' Ein Vibrator darf direkt mit ins Spiel.';
+    if (activeKinks.spank && variant % 3 === 1) return ' Fester Griff an der Hüfte und dosierte Klapse auf den Po im Takt.';
+    if (activeKinks.bdsm && variant % 3 === 2) return ' Übernimm mit klaren Kommandos und kurzem Stopp-und-Weiter komplett die Führung.';
+    if (activeKinks.voyeur) return ' Position so drehen, dass die anderen jedes Detail sehen.';
   }
   return '';
 }
 
-// Natural, non-robotic co-action for the other two players (NO video-game "Sidequest für..." HUD!)
+// Natural, non-robotic co-action for C & D on the SAME heat level as A & B (strictly platonic-safe!)
 export function buildSideQuest(stage, a, b, pA, pB, opts = {}) {
   const {
     otherCanTouch = false,
@@ -408,38 +414,38 @@ export function buildSideQuest(stage, a, b, pA, pB, opts = {}) {
     if (beforeFirstKiss) {
       if (otherCanTouch) {
         const preList = [
-          `${nPA} & ${nPB}, streicht euch daneben über Nacken und Oberschenkel und ruft einmal „langsamer“ oder „fester“.`,
-          `${nPA} & ${nPB}, legt eine Hand warm auf die Hüfte des anderen und zählt die letzten 10 Sek. leise runter.`,
-          `${nPA} & ${nPB}, rückt eng zusammen und flüstert euch ins Ohr, was ihr als Nächstes sehen wollt.`,
+          `${nPA} & ${nPB}, zieht euch daneben eng aneinander, Hände unter dem Shirt über Bauch, ${pr(pB).chestPlain} und Po.`,
+          `${nPA} & ${nPB}, reibt eure Oberschenkel angezogen aneinander, Hände fest an Hüfte und Schritt durch den Stoff.`,
+          `${nPA} & ${nPB}, lehnt euch eng aneinander, knabbert am Hals und fahrt mit den Händen bis knapp unter den Bund.`,
         ];
         return line(preList[variant % preList.length]);
       }
       const preSafe = [
-        `${nPB}, streich über ${gB} Schultern und Hals. ${nPA}, leg eine Hand auf ${gA} Rücken und gib einmal das Tempo vor.`,
-        `${nPB}, halt Blickkontakt zu ${nB}. ${nPA}, schau nah zu und zähl die letzten 10 Sek. runter.`,
+        `${nPB}, schieb deine Hände unter ${gB} Shirt über Bauch und ${pr(b).chestPlain}. ${nPA}, drück dich von hinten eng an ${nA} und greif fest an ${gen(a)} Hüfte.`,
+        `${nPB}, küss und knabbere intensiv an ${gB} Hals. ${nPA}, streichle ${gA} Po und Oberschenkel durch den Stoff.`,
       ];
       return line(preSafe[variant % preSafe.length]);
     }
 
     if (otherCanKiss) {
       const list = [
-        `${nPA} & ${nPB}, küsst euch daneben langsam am Hals, eine Hand warm auf dem Oberschenkel.`,
-        `${nPA} & ${nPB}, küsst euch tief daneben und streicht euch frech durch den Stoff im Schritt.`,
-        `${nPA} & ${nPB}, küsst euch zwischendurch und ruft nach der Hälfte „fester“ oder „langsamer“.`,
-        `${nPA} & ${nPB}, lehnt die Stirn aneinander, küsst euch kurz und streichelt euch über Rücken und Po.`,
+        `${nPA} & ${nPB}, macht direkt daneben genauso heiß rum – tiefe Küsse und Hände fest am Po und unter dem Oberteil.`,
+        `${nPA} & ${nPB}, küsst euch tief daneben und streicht euch fordernd durch den Stoff im Schritt.`,
+        `${nPA} & ${nPB}, drückt euch eng in die Kissen, küsst euch wild und schiebt die Hände über ${pr(pB).chestPlain} und Oberschenkel.`,
+        `${nPA} & ${nPB}, knutscht intensiv direkt daneben, ein Bein zwischen den Oberschenkeln des anderen.`,
       ];
       return line(list[variant % list.length]);
     }
     if (otherCanTouch) {
       const list = [
-        `${nPA} & ${nPB}, streicht euch daneben langsam über Nacken und Oberschenkel und gebt ${nA} nach 30 Sek. ein Tempo-Zeichen.`,
-        `${nPA} & ${nPB}, haltet euch an der Hüfte und flüstert, welche Stelle als Nächstes dran ist.`,
+        `${nPA} & ${nPB}, zieht euch daneben dicht ran, Hände unter dem Shirt über ${pr(pB).chestPlain}, Bauch und bis an den Hosenbund.`,
+        `${nPA} & ${nPB}, reibt euch angezogen eng aneinander und greift fest an Po und Schritt durch den Stoff.`,
       ];
       return line(list[variant % list.length]);
     }
     const safeList = [
-      `${nPB}, küss langsam ${gB} Hals. ${nPA}, streichle ${gA} Rücken und ruf nach der Hälfte „langsamer“ oder „fester“.`,
-      `${nPB}, halt Blickkontakt zu ${nB} und küss ${gB} Schulter. ${nPA}, zähl die letzten 10 Sek. runter.`,
+      `${nPB}, küss ${gB} Hals und ${pr(b).chestPlain} und streichle unter dem Shirt. ${nPA}, drück dich an ${nA}, küss ${pr(a).possM} Nacken und greif fest an ${gen(a)} Po.`,
+      `${nPB}, küss ${nB} tief zwischendurch und fass unter den Bund. ${nPA}, schieb die Hände unter ${gA} Oberteil und streichle direkt auf der Haut.`,
     ];
     return line(safeList[variant % safeList.length]);
   }
@@ -448,20 +454,20 @@ export function buildSideQuest(stage, a, b, pA, pB, opts = {}) {
     if (otherCanHands) {
       const list = [
         allNaked
-          ? `${nPA} & ${nPB}, liegt dicht daneben, küsst euch tief und berührt euch langsam im Schritt.`
-          : `${nPA} & ${nPB}, sitzt dicht daneben, küsst euch tief und massiert euch durch oder unter dem Stoff im Schritt.`,
-        `${nPA}, streichle daneben ${gPB} ${pr(pB).chestPlain} und Hüften, während ihr zuschaut.`,
-        `${nPA} & ${nPB}, berührt euch gegenseitig langsam und ruft zweimal „langsamer“ oder „tiefer“ rein.`,
-        `${nPA} & ${nPB}, liegt im Löffelchen daneben, küsst euch am Hals und haltet Blickkontakt.`,
+          ? `${nPA} & ${nPB}, liegt direkt daneben, küsst euch tief und befriedigt euch gegenseitig langsam mit den Händen.`
+          : `${nPA} & ${nPB}, greift direkt daneben unter die Unterwäsche, küsst euch tief und streichelt euch gezielt im Schritt.`,
+        `${nPA}, ${pr(pB).activeHandShort} und küss gleichzeitig ${gen(pB)} ${pr(pB).chestPlain}, während ${nPB} dich genauso intensiv anfasst.`,
+        `${nPA} & ${nPB}, macht direkt daneben genau so heiß weiter: Hände tief zwischen den Beinen und Lippen an Hals und ${pr(pA).chestPlain}.`,
+        `${nPA} & ${nPB}, liegt eng im Löffelchen daneben, greift von hinten in den Schritt und bewegt eure Hände im selben Takt.`,
       ];
       return line(list[variant % list.length]);
     }
     if (otherCanKiss) {
-      return line(`${nPA} & ${nPB}, küsst euch daneben langsam und streichelt euch über Rücken und Hüften.`);
+      return line(`${nPA} & ${nPB}, küsst euch direkt daneben wild, Hände über nackte ${pr(pB).chestPlain}, Bauch und Po.`);
     }
     const safeList = [
-      `${nPB}, lieg neben ${gB} Kopf und küss ${pr(b).acc} tief. ${nPA}, schau nah zu und streichle ${gA} Rücken.`,
-      `${nPB}, küss ${gB} Hals und ${pr(b).chestPlain}. ${nPA}, berühr dich daneben selbst und gib zweimal das Tempo vor.`,
+      `${nPB}, lieg neben ${nB}, küss ${pr(b).acc} tief und verwöhne ${gen(b)} ${pr(b).chestPlain}. ${nPA}, berühr dich daneben intensiv selbst und küss ${gA} Nacken.`,
+      `${nPB}, küss und lecke ${gB} ${pr(b).chestPlain} und Hals. ${nPA}, ${pr(a).activeHandShort} oder berühr dich selbst im selben Tempo.`,
     ];
     return line(safeList[variant % safeList.length]);
   }
@@ -469,31 +475,31 @@ export function buildSideQuest(stage, a, b, pA, pB, opts = {}) {
   if (stage === 5) {
     if (otherCanHands) {
       const list = [
-        `${nPA} & ${nPB}, liegt direkt daneben, küsst euch tief und berührt euch im selben Takt.`,
-        `${nPA} & ${nPB}, reibt euch daneben Haut an Haut aneinander und flüstert, was ihr gleich wollt.`,
-        `${nPB} streichelt ${gPA} ${pr(pA).chestPlain} und Hüften. Einmal ruft ihr „kurz stoppen“ und „weiter“ rein.`,
-        `${nPA} & ${nPB}, schaut nah zu, küsst euch am Hals und atmet im selben Takt.`,
+        `${nPA} & ${nPB}, liegt direkt daneben, küsst euch tief und befriedigt euch mit Händen oder Mund im selben Takt.`,
+        `${nPA} & ${nPB}, reibt euch daneben nackt aufeinander, Lippen an Hals und ${pr(pB).chestPlain} und Hände gezielt im Schritt.`,
+        `${nPB} leckt und küsst ${gPA} ${pr(pA).chestPlain} und wandert langsam tiefer, während ${nPA} ${pr(pB).activeHandShort}.`,
+        `${nPA} & ${nPB}, startet direkt daneben eure eigene heiße Oral- oder Hand-Runde im selben Rhythmus.`,
       ];
       return line(list[variant % list.length]);
     }
     const safeList = [
-      `${nPB}, lieg neben ${gB} Kopf und küss ${pr(b).acc}. ${nPA}, streichle ${gA} Rücken und berühr dich selbst.`,
-      `${nPB}, halt Blickkontakt zu ${nB}. ${nPA}, berühr dich daneben selbst und feuer ${nA} leise an.`,
+      `${nPB}, lieg am Kopfende, küss ${nB} tief und verwöhne ${pr(b).chest}. ${nPA}, befriedige dich direkt daneben selbst und streichle ${gA} Rücken und Po.`,
+      `${nPB}, lecke und küss ${gB} Hals und ${pr(b).chestPlain}. ${nPA}, berühr dich daneben selbst und flüster ${nA} ins Ohr, was du gleich willst.`,
     ];
     return line(safeList[variant % safeList.length]);
   }
 
   if (otherCanHands) {
     const list = [
-      `${nPA} & ${nPB}, liegt nah daneben, küsst euch tief und berührt euch langsam.`,
-      `${nPA} & ${nPB}, streichelt euch daneben und fahrt zwischendurch über ${gA} und ${gB} Rücken.`,
-      `${nPA} & ${nPB}, kuschelt euch im Löffelchen daneben und sagt einmal „langsamer“ oder „kräftiger“ an.`,
+      `${nPA} & ${nPB}, liegt direkt daneben und macht genauso heiß weiter – tiefe Küsse, Hände oder Sex Seite an Seite.`,
+      `${nPA} & ${nPB}, bewegt euch direkt daneben im selben Rhythmus, Haut auf Haut, und lasst die Hände zwischendurch rüberwandern.`,
+      `${nPA} & ${nPB}, liegt im Löffelchen daneben, verwöhnt euch intensiv mit Mund oder Händen und gebt mit eurem Atem den Takt vor.`,
     ];
     return line(list[variant % list.length]);
   }
   const safe6 = [
-    `${nPB}, lieg bei ${gB} Kopf und küss ${pr(b).acc}. ${nPA}, berühr dich selbst und streichle ${nA} über Rücken und Po.`,
-    `${nPB}, küss ${gB} Hals. ${nPA}, berühr dich selbst und sag leise, was dich gerade am meisten anmacht.`,
+    `${nPB}, lieg bei ${gB} Kopf, küss ${pr(b).acc} tief und verwöhne ${pr(b).chest}. ${nPA}, befriedige dich direkt daneben selbst und greif fest an ${gA} Po.`,
+    `${nPB}, küss ${gB} Lippen und ${pr(b).chestPlain}. ${nPA}, berühr dich selbst im Takt und sag laut, was dich gerade am meisten anmacht.`,
   ];
   return line(safe6[variant % safe6.length]);
 }
@@ -564,6 +570,16 @@ export function buildStage1Cards(players, seedBase = 0, { reunion = false } = {}
         const { raw, tags: [a] } = nextOrder();
         return { id: 's1_re_toast', art: 'wine_toast', badge: 'Auftakt', title: 'Auf Runde zwei', leadPlayerId: raw[0].id,
           lead: `${a} hebt das Glas und nennt eine Sache, die heute noch besser werden soll. Dann kurz reihum.` };
+      })(),
+      (() => {
+        const { raw, tags: [a] } = nextOrder();
+        return { id: 's1_re_best_touch', art: 'hands_touching', badge: 'Ehrlich', title: 'Gänsehaut-Moment', leadPlayerId: raw[0].id,
+          lead: `${a} startet: Welche einzelne Berührung vom letzten Mal hat dir am stärksten die Knie weich gemacht? Reihum.` };
+      })(),
+      (() => {
+        const { raw, tags: [a] } = nextOrder();
+        return { id: 's1_re_dare_wish', art: 'spark_compliment', badge: 'Frech', title: 'Ungefiltert', leadPlayerId: raw[0].id,
+          lead: `${a} startet: Was würdest du heute Abend beim anderen Paar am liebsten sofort wieder spüren? Reihum.` };
       })(),
     ];
     return reunionCards.map((c) => ({ stage: 1, type: 'icebreaker', ...c }));
@@ -683,6 +699,36 @@ export function buildStage1Cards(players, seedBase = 0, { reunion = false } = {}
       lead: `${n1} & ${n2} tippen über ${n3} & ${n4}: Wer kocht besser und wer bestellt lieber? Auflösen, dann umgekehrt.` },
     { id: 's1_flirt_pro', art: 'pointing_laugh', badge: 'Spiel', title: 'Flirt-Profi', isPlayful: true,
       lead: 'Auf drei zeigen alle auf die Person, die im Alltag am charmantesten flirtet.' },
+    (() => {
+      const { raw, tags: [a] } = nextOrder();
+      return { id: 's1_naughty_secret', art: 'mask_story', badge: 'Frech', title: 'Heißer als gedacht', leadPlayerId: raw[0].id,
+        lead: `${a} startet: Welche Sache im Bett findest du viel heißer, als die meisten Menschen vermuten würden? Reihum.` };
+    })(),
+    (() => {
+      const { raw, tags: [a] } = nextOrder();
+      return { id: 's1_body_magnet', art: 'eye_gaze', badge: 'Blick', title: 'Magnet', leadPlayerId: raw[0].id,
+        lead: `${a} startet: Welches Detail am anderen Paar zieht heute Abend immer wieder deinen Blick an? Reihum.` };
+    })(),
+    (() => {
+      const { raw, tags: [a] } = nextOrder();
+      return { id: 's1_not_shy', art: 'crown_playful', badge: 'Ehrlich', title: 'Nicht zu zaghaft', leadPlayerId: raw[0].id,
+        lead: `${a} startet: Wobei darf jemand bei dir im Bett auf keinen Fall zu vorsichtig sein? Reihum.` };
+    })(),
+    (() => {
+      const { raw, tags: [a] } = nextOrder();
+      return { id: 's1_last_fantasy', art: 'daydream_cloud', badge: 'Kopfkino', title: 'Letzter Gedanke', leadPlayerId: raw[0].id,
+        lead: `${a} startet: An welches konkrete Bild hast du diese Woche gedacht, wenn dich Lust überfallen hat? Reihum.` };
+    })(),
+    (() => {
+      const { raw, tags: [a] } = nextOrder();
+      return { id: 's1_weak_spot', art: 'heart_flutter', badge: 'Offen', title: 'Sofort schwach', leadPlayerId: raw[0].id,
+        lead: `${a} startet: Durch welche Kleinigkeit verlierst du beim Vorspiel am schnellsten die Kontrolle? Reihum.` };
+    })(),
+    (() => {
+      const { raw, tags: [a] } = nextOrder();
+      return { id: 's1_bold_wish', art: 'spark_compliment', badge: 'Neugier', title: 'Wenn heute alles geht', leadPlayerId: raw[0].id,
+        lead: `${a} startet: Worauf hättest du heute Nacht insgeheim Lust, wenn alle vier komplett locker sind? Reihum.` };
+    })(),
   ];
 
   return cards.map((c) => ({ stage: 1, type: 'icebreaker', ...c }));
@@ -782,40 +828,70 @@ export function buildStage2Cards(players, { willingTo2, clothing, seedBase = 0, 
       lead: 'Auf drei zeigen alle auf die Person, die im Bett vermutlich am wenigsten still bleiben kann.',
     },
     {
-      id: 's2_risk_1', stage: 2, type: 'risk', badge: 'Wagnis', art: 'whisper_ear', title: `Alles oder Einsatz · ${riskC.name}`,
-      lead: `${tagPlayer(riskC)}, dein Zug:`,
-      riskChallengeHint: 'Heißes Flüstern am Ohr',
-      riskStakeHint: canUndressRisk(riskC) ? 'Ein Kleidungsstück ablegen' : 'Direkte Frage beantworten',
-      riskChallenge: `${tagPlayer(riskC)}, flüster ${tagPlayer(riskD)} ganz nah am Ohr zu, was du später mit ${pr(riskD).dat} machen willst.`,
-      riskStake: canUndressRisk(riskC)
-        ? `${tagPlayer(riskC)}, zieh langsam Pulli, Schuhe oder Socken aus.`
-        : `${tagPlayer(riskC)}, beantworte eine direkte Sex-Frage von ${tagPlayer(riskD)} ehrlich.`,
-      stakeUndressPlayerId: canUndressRisk(riskC) ? riskC.id : null,
-      stakeTargetLevel: 2,
+      id: 's2_five_min_climax', stage: 2, type: 'icebreaker', badge: 'Direkt', art: 'slow_flame', title: 'Fünf Minuten',
+      lead: `${tagPlayer(a1)}, beschreib ${tagPlayer(b1)} in 30 Sek. direkt ins Gesicht, wie du ${pr(b1).acc} zum Kommen bringen würdest, wenn du nur fünf Minuten hättest.${a2.id !== a1.id && b2.id !== b1.id ? ` Danach ${tagPlayer(a2)} bei ${tagPlayer(b2)}.` : ''}`,
+      durationSeconds: 60,
     },
     {
-      id: 's2_risk_2', stage: 2, type: 'risk', badge: 'Wagnis', art: 'eye_gaze', title: `Alles oder Einsatz · ${riskB.name}`,
+      id: 's2_hardest_turnon', stage: 2, type: 'icebreaker', badge: 'Ungefiltert', art: 'heart_flutter', title: 'Sicherer Treffer',
+      lead: `${tagPlayer(s(0)[0])} startet: Welche ganz konkrete Berührung oder Position bringt dich fast immer zuverlässig zum Orgasmus? Reihum.`,
+    },
+    {
+      id: 's2_secret_scenario', stage: 2, type: 'icebreaker', badge: 'Kopfkino', art: 'daydream_cloud', title: 'In einer Stunde',
+      lead: `${tagPlayer(s(2)[0])} startet: Wenn wir in einer Stunde mitten im Bett liegen – welches einzelne Bild davon macht dich gerade am meisten an? Reihum.`,
+    },
+    {
+      id: 's2_mouth_or_hands', stage: 2, type: 'icebreaker', badge: 'Vorliebe', art: 'lips_collarbone', title: 'Mund oder Hände',
+      lead: `${tagPlayer(s(1)[0])} startet: Was macht dich heute mehr an – langes, forderndes Küssen und Hände überall oder direkt heißes Oral? Reihum.`,
+    },
+    {
+      id: 's2_dirty_word', stage: 2, type: 'icebreaker', badge: 'Stimme', art: 'whisper_ear', title: 'Ein Satz fürs Bett',
+      lead: `${tagPlayer(s(3)[0])} startet: Welchen dreckigen oder direkten Satz hörst du beim Sex am liebsten ins Ohr geflüstert? Einmal laut vormachen. Reihum.`,
+    },
+    {
+      id: 's2_hand_on_thigh', stage: 2, type: 'action', badge: 'Knistern', art: 'hands_tracing_waist', title: 'Warme Hand', isPlayful: true,
+      lead: `${tagPlayer(a1)}, leg deine Hand 45 Sek. warm auf ${gen(b1)} inneren Oberschenkel und wandere langsam ein Stück höher, während ihr ganz normal weiterredet.${a2.id !== a1.id && b2.id !== b1.id ? ` ${tagPlayer(a2)} & ${tagPlayer(b2)} gleichzeitig.` : ''}`,
+      durationSeconds: 45,
+      softer: { lead: 'Eine Hand 30 Sek. ruhig auf Knie und Unterarm legen.' },
+    },
+    {
+      id: 's2_breath_neck', stage: 2, type: 'action', badge: 'Teasing', art: 'neck_kiss_couple', title: 'Atem am Hals', isPlayful: true,
+      lead: `${tagPlayer(b1)}, schließ 30 Sek. die Augen. ${tagPlayer(a1)}, fahr mit den Lippen hauchdünn an ${gen(b1)} Hals und Ohrläppchen entlang, ohne richtig zu küssen.${a2.id !== a1.id && b2.id !== b1.id ? ` ${tagPlayer(a2)} & ${tagPlayer(b2)} zeitgleich.` : ''}`,
+      durationSeconds: 30,
+    },
+    {
+      id: 's2_risk_1', stage: 2, type: 'risk', badge: 'Zwei Wege', art: 'whisper_ear', title: `Flüstern oder Beichten · ${riskC.name}`,
+      lead: `${tagPlayer(riskC)}, wofür entscheidest du dich?`,
+      riskLabelA: 'Heiß flüstern',
+      riskLabelB: 'Laut gestehen',
+      riskChallengeHint: `Ganz nah an ${genText(riskD)} Ohr`,
+      riskStakeHint: '5-Minuten-Fantasie vor allen',
+      riskChallenge: `${tagPlayer(riskC)}, setz dich ganz nah an ${tagPlayer(riskD)}, Lippen fast am Ohr, und flüster 20 Sek. ganz konkret, was du später mit ${pr(riskD).dat} machen willst.`,
+      riskStake: `${tagPlayer(riskC)}, schau ${tagPlayer(riskD)} an und beschreib laut vor allen in drei Sätzen, wie du ${pr(riskD).acc} am liebsten heiß machst.`,
+    },
+    {
+      id: 's2_risk_2', stage: 2, type: 'risk', badge: 'Zwei Wege', art: 'eye_gaze', title: `Blick oder Stoff · ${riskB.name}`,
       lead: `${tagPlayer(riskB)}, dein Zug:`,
-      riskChallengeHint: '20 Sek. Blick + Geständnis',
-      riskStakeHint: canUndressRisk(riskB) ? 'Ein Teil ablegen' : 'Fantasie laut sagen',
-      riskChallenge: `${tagPlayer(riskB)}, setz dich direkt neben ${tagPlayer(riskA)}, halt 20 Sek. Blickkontakt und sag laut, was dich an ${pr(riskA).dat} reizt.`,
+      riskLabelA: 'Knie an Knie',
+      riskLabelB: canUndressRisk(riskB) ? 'Ein Teil weniger' : 'Naughty Wahrheit',
+      riskChallengeHint: '20 Sek. Blick + Körper-Wunsch',
+      riskStakeHint: canUndressRisk(riskB) ? `${riskA.name} sucht dein Teil aus` : 'Geheime Schwachstelle verraten',
+      riskChallenge: `${tagPlayer(riskB)}, rück Knie an Knie neben ${tagPlayer(riskA)}, halt 20 Sek. Blickkontakt und sag laut, welche Stelle an ${pr(riskA).possDatM} Körper du als Erstes anfassen willst.`,
       riskStake: canUndressRisk(riskB)
-        ? `${tagPlayer(riskB)}, zieh langsam ein bequemes Teil aus.`
-        : `${tagPlayer(riskB)}, sag laut, worauf du in der nächsten Runde hoffst.`,
+        ? `${tagPlayer(riskA)} darf bestimmen, welches erste Teil ${tagPlayer(riskB)} jetzt langsam ablegt – Schuhe, Pulli, Gürtel oder erste Knöpfe.`
+        : `${tagPlayer(riskB)}, verrate vor allen eine ganz konkrete Stelle oder Bewegung, bei der du im Bett sofort vergisst, wer zuschaut.`,
       stakeUndressPlayerId: canUndressRisk(riskB) ? riskB.id : null,
       stakeTargetLevel: 2,
     },
     {
-      id: 's2_risk_3', stage: 2, type: 'risk', badge: 'Wagnis', art: 'spark_compliment', title: `Alles oder Einsatz · ${riskD.name}`,
-      lead: `${tagPlayer(riskD)}, dein Zug:`,
-      riskChallengeHint: 'Freches Körper-Kompliment',
-      riskStakeHint: canUndressRisk(riskD) ? 'Ein Teil ablegen' : 'Zwei Wahrheiten verraten',
-      riskChallenge: `${tagPlayer(riskD)}, schau ${tagPlayer(riskC)} direkt an und sag laut, welche Stelle an ${pr(riskC).possDatM} Körper dich am meisten neugierig macht.`,
-      riskStake: canUndressRisk(riskD)
-        ? `${tagPlayer(riskD)}, leg langsam Schuhe, Gürtel oder Pulli ab.`
-        : `${tagPlayer(riskD)}, verrate zwei Dinge, die dich im Bett sofort heiß machen.`,
-      stakeUndressPlayerId: canUndressRisk(riskD) ? riskD.id : null,
-      stakeTargetLevel: 2,
+      id: 's2_risk_3', stage: 2, type: 'risk', badge: 'Zwei Wege', art: 'spark_compliment', title: `Zeigen oder Sagen · ${riskD.name}`,
+      lead: `${tagPlayer(riskD)}, wie spielst du?`,
+      riskLabelA: 'Führen & zeigen',
+      riskLabelB: 'Direkt aussprechen',
+      riskChallengeHint: '20 Sek. warme Hände am Hals',
+      riskStakeHint: 'Was dich am schnellsten heiß macht',
+      riskChallenge: `${tagPlayer(riskC)}, schließ 20 Sek. die Augen. ${tagPlayer(riskD)}, fahr mit warmen Händen ganz langsam über ${gen(riskC)} Hals, Nacken und Handgelenke.`,
+      riskStake: `${tagPlayer(riskD)}, schau ${tagPlayer(riskC)} direkt an und sag laut, welche Stelle an ${pr(riskC).possDatM} Körper dich heute Abend am meisten neugierig macht.`,
     },
   ];
 
@@ -960,8 +1036,8 @@ export function buildPartnerAnchorCard(anchorId, players, willingPlayers = playe
       if (keepLingerie) {
         return {
           id: 'anchor_full_undress', stage: 4, type: 'action', badge: 'Dessous', art: 'slipping_strap',
-          isPartnerAnchor: true, anchorId: 'full_undress', title: 'Spitze bleibt an',
-          lead: `${whoWilling}: Dessous, BH oder Strümpfe bleiben heute an. Legt nur ab, was beim Berühren stört, und küsst jede freie Hautstelle.`,
+          isPartnerAnchor: true, anchorId: 'full_undress', title: 'Haut & Spitze',
+          lead: `${whoWilling}: Zieht euch langsam aus – wer Spitze, Träger oder Strümpfe trägt, lässt sie vom Partner erst von den Schultern ziehen oder beim Berühren heiß beiseiteschieben.`,
           clothingEffect: { mode: 'setMax', playerIds: willingPlayers.map((p) => p.id), level: 0 },
           durationSeconds: 60,
         };
@@ -1090,7 +1166,33 @@ export function buildStage3TouchScene(a, b, partnerA, partnerB, variantIndex = 0
       durationSeconds: 60,
       softer: { lead: `${nA} legt eine Hand ruhig auf ${gB} Knie und Oberschenkel.`, paragraphs: [] },
     },
-    // 5..9: Playful & sensual clothed touch
+    {
+      id: `s3_touch_chest_under_${a.id}_${b.id}`, stage: 3, type: 'action', badge: 'Hautnah', art: 'lips_collarbone',
+      requiresAnchor: 'light_touch', title: 'Hände unter dem Top',
+      paragraphs: [
+        line(`${nB}, lehn dich entspannt zurück und schließ die Augen.`),
+        line(b.pronoun === 'f'
+          ? `${nA}, schieb beide Hände langsam unter ${gB} Oberteil, umfasse ihre Brüste warm über und unter dem BH und kreise 60 Sek. mit den Daumen über ihre Brustwarzen.`
+          : `${nA}, schieb beide Hände langsam unter ${gB} Shirt, streiche warm über ${prB.chest} und kreise 60 Sek. mit den Daumen über ${prB.possPl} Brustwarzen und Rippen.`),
+        sq(2),
+      ],
+      durationSeconds: 60,
+      softer: { lead: `${nA} streicht 45 Sek. warm über ${gB} Schultern, Schlüsselbein und Bauch.`, paragraphs: [] },
+    },
+    {
+      id: `s3_touch_chest_behind_${a.id}_${b.id}`, stage: 3, type: 'action', badge: 'Hautnah', art: 'embrace_from_behind',
+      requiresAnchor: 'light_touch', title: 'Von hinten umarmt',
+      paragraphs: [
+        line(`${nB}, setz dich mit dem Rücken eng zwischen ${gA} Beine.`),
+        line(b.pronoun === 'f'
+          ? `${nA}, greif von hinten unter ${gB} Oberteil, erkunde 60 Sek. langsam ihre Brüste und Bauch, während dein Mund an ihrem Hals und Ohr klebt.`
+          : `${nA}, greif von hinten unter ${gB} Shirt, streichle 60 Sek. fest über ${prB.chest}, Bauch und Hosenbund, während du ${prB.possM} Nacken küsst.`),
+        sq(0),
+      ],
+      durationSeconds: 60,
+      softer: { lead: `${nA} umarmt ${nB} von hinten und streicht über Arme und Bauch.`, paragraphs: [] },
+    },
+    // 7..11: Playful & sensual clothed touch
     {
       id: `s3_touch_signals_${a.id}_${b.id}`, stage: 3, type: 'action', badge: 'Spiel', art: 'four_hands_spotlight',
       requiresAnchor: 'light_touch', title: 'Handzeichen-Regie',
@@ -1217,6 +1319,19 @@ export function buildStage3KissScene(a, b, partnerA, partnerB, variantIndex = 0,
       durationSeconds: 45,
       softer: { lead: 'Nebeneinander sitzen und 30 Sek. langsam küssen.', paragraphs: [] },
     },
+    {
+      id: `s3_kiss_chest_${a.id}_${b.id}`, stage: 3, type: 'action', badge: 'Kuss', art: 'lips_collarbone',
+      requiresAnchor: 'kissing', title: 'Lippen & Hände',
+      paragraphs: [
+        line(`${nA}, küss ${nB} 45 Sek. tief und fordernd, während deine Hände langsam unter ${gB} Oberteil wandern.`),
+        line(b.pronoun === 'f'
+          ? `Erkunde dabei mit beiden Händen warm ihre Brüste, zieh kurz an den Trägern und streich über ihren Bauch.`
+          : `Streichle dabei fest über ${pr(b).chest}, Rücken und zieh ${pr(b).acc} an der Hüfte noch näher an dich.`),
+        sq(0),
+      ],
+      durationSeconds: 45,
+      softer: { lead: `${nA} küsst ${nB} 30 Sek. langsam, Hände ruhig auf der Taille.`, paragraphs: [] },
+    },
   ];
   return variants[variantIndex % variants.length];
 }
@@ -1267,39 +1382,38 @@ export function buildStage3EdgeTeaseCard(a, b, partnerA, partnerB, sideOpts = {}
 
 export function buildStage3RiskCard(a, b, partnerA, partnerB, { canKiss, canUndressA, clothing, willAlreadyBeUnderwear = false, variantIndex = 0 }) {
   const nA = tagPlayer(a), nB = tagPlayer(b);
-  const canStakeUndress = canUndressA && !willAlreadyBeUnderwear && (clothing[a.id] ?? 3) > 1;
   const variants = [
     {
       id: `s3_risk_1_${a.id}_${b.id}`,
-      riskChallengeHint: canKiss ? 'Fordernder Kuss · 15 Sek.' : 'Hände unter dem Shirt',
-      riskStakeHint: canStakeUndress ? 'Ein Teil ausziehen' : 'Geheime Fantasie laut',
+      riskLabelA: canKiss ? 'Fordernd & direkt' : 'Warm unter dem Shirt',
+      riskLabelB: canKiss ? 'Langsam & quälend' : 'Fest an dich ziehen',
+      riskChallengeHint: canKiss ? '20 Sek. tiefer Kuss + feste Hände' : 'Hände direkt auf nackter Haut',
+      riskStakeHint: canKiss ? '30 Sek. Hals, Ohr & knapp daneben' : 'Hüfte an Hüfte im engen Griff',
       riskChallenge: canKiss
-        ? `${nA}, küss ${nB} 15 Sek. fordernd. Erst an den Hals, dann direkt auf die Lippen.`
-        : `${nA}, streich 30 Sek. langsam unter ${gen(b)} Shirt über Rücken und Bauch.`,
-      riskStake: canStakeUndress
-        ? `${nA}, zieh langsam ein Kleidungsstück aus, bis zur Unterwäsche.`
-        : `${nA}, sag laut eine konkrete Sache, die du gleich mit ${nB} machen willst.`,
+        ? `${nA}, greif ${nB} fest an Taille und Po, zieh ${pr(b).acc} zu dir ran und küss ${pr(b).acc} 20 Sek. fordernd auf die Lippen.`
+        : `${nA}, schieb beide Hände 35 Sek. unter ${gen(b)} Shirt über ${pr(b).chest}, Bauch und Rücken.`,
+      riskStake: canKiss
+        ? `${nA}, reize ${nB} 30 Sek. nur mit Lippen und warmem Atem an Ohr, Hals und einen Millimeter vor dem Mund – erst am Ende ein kurzer Kuss.`
+        : `${nA}, zieh ${nB} 30 Sek. eng auf deinen Schoß, Hände fest an Po und Oberschenkeln, heißer Atem direkt am Hals.`,
     },
     {
       id: `s3_risk_2_${a.id}_${b.id}`,
-      riskChallengeHint: 'Fester Griff an Po & Taille',
-      riskStakeHint: canStakeUndress ? 'Oberteil ausziehen' : '30 Sek. Augen zu',
-      riskChallenge: `${nA}, zieh ${nB} 20 Sek. fest an der Taille zu dir ran, greif ${pr(b).possM} Po und küss ${pr(b).possM} Hals.`,
-      riskStake: canStakeUndress
-        ? `${nA}, zieh langsam ein Teil aus, bis zur Unterwäsche.`
-        : `${nA}, schließ 30 Sek. die Augen und lass dich von ${nB} an Hals und Armen überraschen.`,
+      riskLabelA: 'Du führst',
+      riskLabelB: 'Du lässt dich überraschen',
+      riskChallengeHint: `25 Sek. bestimmst du bei ${b.name}`,
+      riskStakeHint: `30 Sek. Augen zu – ${b.name} übernimmt`,
+      riskChallenge: `${nA}, zieh ${nB} 25 Sek. fest an Taille und Po zu dir ran, küss ${pr(b).possM} Hals und lass deine Hände langsam unter dem Stoff wandern.`,
+      riskStake: `${nA}, schließ 30 Sek. die Augen und leg die Hände hinter den Rücken. ${nB} bestimmt komplett, wo Hände und Lippen landen.`,
     },
   ];
   const v = variants[variantIndex % variants.length];
   return {
     ...v,
-    stage: 3, type: 'risk', badge: 'Wagnis',
+    stage: 3, type: 'risk', badge: 'Zwei Wege',
     art: canKiss ? 'neck_kiss_couple' : 'hands_touching',
     requiresAnchor: canKiss ? 'kissing' : 'light_touch',
-    title: `Alles oder Einsatz · ${a.name}`,
-    lead: `${nA}, dein Zug:`,
-    stakeUndressPlayerId: canStakeUndress ? a.id : null,
-    stakeTargetLevel: 1,
+    title: `Zwei Wege · ${a.name}`,
+    lead: `${nA}, wie willst du die nächsten 30 Sek.?`,
   };
 }
 
@@ -1584,6 +1698,7 @@ export function buildStage4SlowStripScene(a, b, partnerA, partnerB, sideOpts = {
 export function buildStage4UpperBodyScene(a, b, partnerA, partnerB, variantIndex = 0, sideOpts = {}) {
   const nA = tagPlayer(a), nB = tagPlayer(b);
   const prB = pr(b);
+  const isF = b.pronoun === 'f';
   const variants = [
     {
       id: `s4_upper_sigh_${a.id}_${b.id}`, stage: 4, type: 'action', badge: 'Spiel', art: 'hands_tracing_waist',
@@ -1606,6 +1721,45 @@ export function buildStage4UpperBodyScene(a, b, partnerA, partnerB, variantIndex
       ],
       durationSeconds: 60,
       softer: { lead: `${nA} streicht warm über Rücken und Schultern.`, paragraphs: [] },
+    },
+    {
+      id: `s4_upper_breasts_mouth_${a.id}_${b.id}`, stage: 4, type: 'action', badge: 'Haut', art: 'lips_collarbone',
+      requiresAnchor: 'intimate_hands', title: 'Hände & Lippen',
+      paragraphs: [
+        line(`${nB}, leg dich auf den Rücken, Arme locker hinter den Kopf.`),
+        line(isF
+          ? `${nA}, nimm dir 90 Sek. ganz für ihre Brüste: erst mit warmen Händen umfassen und kneten, dann langsam mit Lippen und Zunge um beide Brustwarzen kreisen und sanft saugen.`
+          : `${nA}, nimm dir 90 Sek. ganz für ${prB.chest}: erst feste, warme Hände über Brust und Rippen, dann langsam mit Lippen und Zunge an beiden Brustwarzen entlang und sanft knabbern.`),
+        buildSideQuest(4, a, b, partnerA, partnerB, { ...sideOpts, variant: 2 }),
+      ],
+      durationSeconds: 90,
+      softer: { lead: `${nA} küsst 60 Sek. langsam über Hals, Schlüsselbein und Schultern.`, paragraphs: [] },
+    },
+    {
+      id: `s4_upper_nipple_tease_${a.id}_${b.id}`, stage: 4, type: 'action', badge: 'Teasing', art: 'four_hands_spotlight',
+      requiresAnchor: 'intimate_hands', title: 'Spitzengefühl',
+      paragraphs: [
+        line(`${nB}, schließ die Augen und sag laut „zarter“ oder „fester“, wann immer du willst.`),
+        line(isF
+          ? `${nA}, wechsel 75 Sek. an ihren Brüsten zwischen federleichten Fingerspitzen, warmem Atem, feuchter Zunge und leichtem Zwirbeln an den Brustwarzen.`
+          : `${nA}, wechsel 75 Sek. über ${prB.chest} zwischen federleichten Fingerspitzen, warmem Atem, Zunge und sanftem Druck an den Brustwarzen.`),
+        buildSideQuest(4, a, b, partnerA, partnerB, { ...sideOpts, variant: 3 }),
+      ],
+      durationSeconds: 75,
+      softer: { lead: `${nA} fährt nur ganz leicht mit den Fingerspitzen über Bauch und Schlüsselbein.`, paragraphs: [] },
+    },
+    {
+      id: `s4_upper_behind_chest_${a.id}_${b.id}`, stage: 4, type: 'action', badge: 'Hautnah', art: 'embrace_from_behind',
+      requiresAnchor: 'intimate_hands', title: 'Von hinten gehalten',
+      paragraphs: [
+        line(`${nB}, setz dich nackt oder in Unterwäsche mit dem Rücken eng zwischen ${gen(a)} Beine und lehn den Kopf an ${gen(a)} Schulter.`),
+        line(isF
+          ? `${nA}, umschließ 90 Sek. von hinten beide Brüste mit deinen Händen, massier sie langsam, zieh leicht an den Brustwarzen und küss dabei ihren Hals und ihr Ohr.`
+          : `${nA}, greif 90 Sek. von hinten über ${prB.chest} und Bauch, spiele langsam mit ${prB.possPl} Brustwarzen und küss intensiv ${prB.possM} Nacken und Hals.`),
+        buildSideQuest(4, a, b, partnerA, partnerB, { ...sideOpts, variant: 0 }),
+      ],
+      durationSeconds: 90,
+      softer: { lead: `${nA} hält ${nB} von hinten im Arm und streichelt Bauch und Schultern.`, paragraphs: [] },
     },
   ];
   return variants[variantIndex % variants.length];
@@ -1677,10 +1831,34 @@ export function buildStage4HandsScene(a, b, partnerA, partnerB, variantIndex = 0
       paragraphs: [
         line(`${nB}, leg dich auf den Rücken.`),
         line(`${nA}, ${prB.activeHandShort}, während ${nPB} gleichzeitig ${prB.chest} küsst und streichelt.`),
-        line(`${nPA}, sitz nah neben ${nA}, küss ${gen(a)} Schulter und berühr dich selbst.`),
+        line(`${nPA}, sitz nah neben ${nA}, küss ${gen(a)} Hals und berühr dich direkt daneben selbst.`),
       ],
       durationSeconds: 90,
       softer: { lead: `${nA} streichelt Bauch & Beine, ${nPB} küsst Hals & Brust.`, paragraphs: [] },
+    },
+    {
+      id: `s4_hands_chest_sync_${a.id}_${b.id}`, stage: 4, type: 'action', badge: 'Vorspiel', art: 'lips_collarbone',
+      requiresAnchor: 'intimate_hands', title: 'Oben & Unten',
+      paragraphs: [
+        line(`${nB}, leg dich mit einem Kissen unter den Schultern zurück.`),
+        line(b.pronoun === 'f'
+          ? `${nA}, ${prB.activeHandShort} mit einer Hand, während dein Mund gleichzeitig an ihren Brüsten und Brustwarzen saugt und leckt.`
+          : `${nA}, ${prB.activeHandShort} mit einer Hand, während deine Lippen und freie Hand gleichzeitig ${prB.chest} und Hals erkunden.`),
+        sq(3),
+      ],
+      durationSeconds: 90,
+      softer: { lead: `${nA} streicht ruhig über ${prB.chest} und Bauch.`, paragraphs: [] },
+    },
+    {
+      id: `s4_hands_mirror_${a.id}_${b.id}`, stage: 4, type: 'action', badge: 'Intensiv', art: 'entwined_hands_intimate',
+      requiresAnchor: 'intimate_hands', title: 'Im selben Takt',
+      paragraphs: [
+        line(`${nA} und ${nB}, legt euch Gesicht zu Gesicht auf die Seite.`),
+        line(`${nA} ${prB.hand3}, und gleichzeitig ${nB} ${pr(a).hand3} – beide im selben ruhigen Rhythmus, Blick in Blick.`),
+        sq(0),
+      ],
+      durationSeconds: 90,
+      softer: { lead: 'Gesicht zu Gesicht liegen, tief küssen und über Hüften streichen.', paragraphs: [] },
     },
   ];
   return variants[variantIndex % variants.length];
@@ -1899,6 +2077,30 @@ export function buildStage5IntimateMixScene(a, b, partnerA, partnerB, variantInd
       ],
       durationSeconds: 90,
       softer: { lead: `${nA} streichelt Bauch & Brust und flüstert dabei ins Ohr.`, paragraphs: [] },
+    },
+    {
+      id: `s5_mix_breast_grind_${a.id}_${b.id}`, stage: 5, type: 'action', badge: 'Hautnah', art: 'lips_collarbone',
+      requiresAnchor: 'oral', title: 'Brust & Hüften',
+      paragraphs: [
+        line(`${nB}, setz dich rittlings auf ${gen(a)} Schoß und lehn dich leicht nach vorn.`),
+        line(b.pronoun === 'f'
+          ? `${nA}, saug und lecke 90 Sek. fordernd an ihren Brüsten, während ${nB} ihre Hüften direkt an deinem Körper reibt und deine Hände ihren Po führen.`
+          : `${nA}, küss und lecke 90 Sek. über ${prB.chest} und Hals, während ihr eure Hüften eng aneinanderreibt und feste Hände am Po bleiben.`),
+        sq(0),
+      ],
+      durationSeconds: 90,
+      softer: { lead: 'Auf dem Schoß sitzen, tief küssen und langsam aneinanderreiben.', paragraphs: [] },
+    },
+    {
+      id: `s5_mix_tongue_trail_${a.id}_${b.id}`, stage: 5, type: 'action', badge: 'Teasing', art: 'bare_back_sheet',
+      requiresAnchor: 'oral', title: 'Langsame Spur',
+      paragraphs: [
+        line(`${nB}, leg dich entspannt auf den Rücken und öffne die Beine leicht.`),
+        line(`${nA}, wandere 90 Sek. mit Zunge und Lippen vom Hals über ${prB.chest} und Bauch bis an die inneren Oberschenkel – streife kurz den Intimbereich und fang wieder oben an.`),
+        sq(1),
+      ],
+      durationSeconds: 90,
+      softer: { lead: `${nA} küsst langsam von Hals über Schultern bis zum Bauch.`, paragraphs: [] },
     },
   ];
   return variants[variantIndex % variants.length];
@@ -2356,7 +2558,7 @@ export function buildChainCard(chain, players, getPartnerFn) {
       const base = pair.kind === 'mf' ? pair.man : a;
       const sitter = base.id === a.id ? b : a;
       return {
-        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Match · Geheim', art: 'whisper_ear',
+        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Flirt', art: 'whisper_ear',
         title: 'Kurz auf den Schoß',
         paragraphs: [
           line(`${tagPlayer(sitter)}, setz dich 45 Sek. auf ${gen(base)} Schoß und leg einen Arm um ${pr(base).possM} Nacken.`),
@@ -2369,7 +2571,7 @@ export function buildChainCard(chain, players, getPartnerFn) {
     // --- STAGE 3 ---
     case 'strip_touch':
       return {
-        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Match · Geheim', art: 'slipping_strap',
+        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Hautnah', art: 'slipping_strap',
         requiresAnchor: 'light_touch', title: `Nur für ${c.name}`,
         paragraphs: [
           line(`${nB}, stell dich vor ${nC} und zieh dir in 45 Sek. langsam ein bis zwei Teile aus, bis zur Unterwäsche.`),
@@ -2381,7 +2583,7 @@ export function buildChainCard(chain, players, getPartnerFn) {
 
     case 'crotch_over':
       return {
-        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Match · Geheim', art: 'hands_tracing_waist',
+        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Angezogen', art: 'hands_tracing_waist',
         requiresAnchor: 'light_touch', title: 'Direkt durch den Stoff',
         paragraphs: [
           line(`${nA}, lehn dich zurück und mach die Beine leicht auseinander.`),
@@ -2392,18 +2594,18 @@ export function buildChainCard(chain, players, getPartnerFn) {
 
     case 'wall_makeout':
       return {
-        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Match · Geheim', art: 'first_kiss_embrace',
+        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Kuss', art: 'first_kiss_embrace',
         requiresAnchor: 'kissing', title: 'An der Wand',
         paragraphs: [
           line(`${nA}, zieh ${nB} hoch an die nächste Wand und macht 45 Sek. richtig intensiv rum, noch angezogen.`),
-          line(`${nPA} und ${nPB}, schaut aus zwei Schritten Nähe zu.`),
+          line(`${nPA} und ${nPB}, bleibt direkt auf zwei Schritte Nähe und feuert sie mit Blicken und kurzen Ansagen an.`),
         ],
         durationSeconds: 45,
       };
 
     case 'blind_kiss_guess':
       return {
-        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Match · Geheim', art: 'silk_blindfold',
+        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Kuss', art: 'silk_blindfold',
         requiresAnchor: 'kissing', title: `Wessen Lippen? · ${c.name}`,
         paragraphs: [
           line(`${nC}, schließ die Augen oder nimm eine Augenbinde und leg den Kopf leicht zurück.`),
@@ -2414,7 +2616,7 @@ export function buildChainCard(chain, players, getPartnerFn) {
 
     case 'thigh_squeeze':
       return {
-        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Match · Geheim', art: 'hands_tracing_waist',
+        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Angezogen', art: 'hands_tracing_waist',
         requiresAnchor: 'light_touch', title: 'Heimlich unterm Bund',
         paragraphs: [
           line(`${nA} und ${nB}, setzt euch eng nebeneinander unter eine Decke oder dicht Schulter an Schulter.`),
@@ -2426,7 +2628,7 @@ export function buildChainCard(chain, players, getPartnerFn) {
     // --- STAGE 4 ---
     case 'four_hands_one':
       return {
-        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Match · Geheim', art: 'four_hands_spotlight',
+        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Vorspiel', art: 'four_hands_spotlight',
         requiresAnchor: 'intimate_hands', title: `Vier Hände für ${a.name}`,
         paragraphs: [
           line(`${nA}, leg dich mit geschlossenen Augen in die Mitte.`),
@@ -2437,7 +2639,7 @@ export function buildChainCard(chain, players, getPartnerFn) {
 
     case 'undress_partner_watch':
       return {
-        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Match · Geheim', art: 'bare_back_sheet',
+        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Haut', art: 'bare_back_sheet',
         requiresAnchor: 'intimate_hands', title: `Ausgezogen vor ${a.name}`,
         paragraphs: [
           line(`${nA}, setz dich auf die Bettkante und schau direkt zu.`),
@@ -2449,7 +2651,7 @@ export function buildChainCard(chain, players, getPartnerFn) {
 
     case 'ice_or_oil_trail':
       return {
-        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Match · Geheim', art: 'lips_collarbone',
+        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Haut', art: 'lips_collarbone',
         requiresAnchor: 'intimate_hands', title: 'Ölspur auf Haut',
         paragraphs: [
           line(`${nA}, leg dich auf den Rücken und schließ die Augen.`),
@@ -2460,7 +2662,7 @@ export function buildChainCard(chain, players, getPartnerFn) {
 
     case 'partner_guides_hand':
       return {
-        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Match · Geheim', art: 'guiding_hand',
+        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Vorspiel', art: 'guiding_hand',
         requiresAnchor: 'intimate_hands', title: `Geführte Hand · ${a.name}`,
         paragraphs: [
           line(`${nA}, lehn dich mit einem Kissen im Rücken entspannt zurück.`),
@@ -2472,7 +2674,7 @@ export function buildChainCard(chain, players, getPartnerFn) {
     // --- STAGE 5 ---
     case 'oral_watch':
       return {
-        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Match · Geheim', art: 'lips_collarbone',
+        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Oral', art: 'lips_collarbone',
         requiresAnchor: 'oral', title: `Live für ${c.name}`,
         paragraphs: [
           line(`${nA}, leg dich mit Kissen im Rücken zurück. ${nB}, ${pr(a).activeOralShort}.`),
@@ -2483,18 +2685,18 @@ export function buildChainCard(chain, players, getPartnerFn) {
 
     case 'oral_switch_69':
       return {
-        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Match · Geheim', art: 'spooning_curves',
+        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Oral', art: 'spooning_curves',
         requiresAnchor: 'oral', title: '69 mitten im Bett',
         paragraphs: [
           line(`${nA} und ${nB}, legt euch mitten aufs Bett in eine entspannte seitliche 69 und verwöhnt euch 2 Min. gleichzeitig mit dem Mund.`),
-          line(`${nPA} und ${nPB}, legt euch links und rechts daneben und haltet Körperkontakt.`),
+          line(`${nPA} und ${nPB}, bleibt ganz dicht daneben, berührt euch selbst und fahrt zwischendurch über ${gen(a)} und ${gen(b)} Hüften.`),
         ],
         durationSeconds: 120,
       };
 
     case 'double_tease_oral':
       return {
-        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Match · Geheim', art: 'throne_recline',
+        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Oral', art: 'throne_recline',
         requiresAnchor: 'oral', title: 'Von vorn & von hinten',
         paragraphs: [
           line(`${nA}, leg dich auf den Rücken. ${nB}, knie dich zwischen ${gen(a)} Beine und ${pr(a).activeOral}.`),
@@ -2510,7 +2712,7 @@ export function buildChainCard(chain, players, getPartnerFn) {
       const pW = getPartnerFn(players, sp.woman.id);
       const pM = getPartnerFn(players, sp.man.id);
       return {
-        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Ohne Kondom · 4/4', art: 'slow_flame',
+        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Ohne Kondom', art: 'slow_flame',
         requiresAnchor: 'full_swap', title: 'Ohne Hülle · Direkt spüren',
         paragraphs: [
           line(`${tagPlayer(sp.woman)}, leg dich mit Kissen unterm Po auf den Rücken oder setz dich obenauf.`),
@@ -2526,7 +2728,7 @@ export function buildChainCard(chain, players, getPartnerFn) {
         const pW = getPartnerFn(players, sp.woman.id);
         const pM = getPartnerFn(players, sp.man.id);
         return {
-          id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Match · Geheim', art: 'night_candle_flow',
+          id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Intensiv', art: 'night_candle_flow',
           requiresAnchor: 'full_swap', title: 'Obenauf & nah dran',
           paragraphs: [
             line(`${tagPlayer(sp.man)}, leg dich auf den Rücken. ${tagPlayer(sp.woman)}, setz dich oben auf ihn und reite ihn 2 Min. im eigenen Tempo.`),
@@ -2536,7 +2738,7 @@ export function buildChainCard(chain, players, getPartnerFn) {
         };
       }
       return {
-        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Match · Geheim', art: 'spooning_curves',
+        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Intensiv', art: 'spooning_curves',
         requiresAnchor: 'full_swap', title: 'Haut an Haut · Nah dran',
         paragraphs: [
           line(`${nA} und ${nB}, legt euch mitten aufs Bett eng verschlungen und bewegt euch 2 Min. intensiv in eurer Lieblingsposition.`),
@@ -2549,7 +2751,7 @@ export function buildChainCard(chain, players, getPartnerFn) {
     // --- STAGE 7 ---
     case 'finish_whisper_command':
       return {
-        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Finale · Geheim', art: 'crown_playful',
+        id: `chain_${chain.id}`, stage: chain.stage, type: 'action', badge: 'Finale', art: 'crown_playful',
         title: `Auf Kommando · ${a.name}`,
         paragraphs: [
           line(`${nA}, leg dich zurück. ${nB} bringt dich mit Mund, Hand oder Sex bis ganz kurz vor den Orgasmus und hält dich kurz am Rand.`),
@@ -2595,7 +2797,7 @@ export function buildWishCard(stage, wishKey, players, pair, getPartnerFn, opts 
     w3_blindfold: { art: 'silk_blindfold', title: 'Blindes Vertrauen', lead: `${nB}, schließ die Augen oder nimm eine Augenbinde. ${nA} und ${nPB} küssen dich abwechselnd an Hals, Schulter und Lippen.`, durationSeconds: 60 },
     w3_four_chain: { art: 'back_chain', title: 'Vierer-Kette', lead: `Setzt euch eng hintereinander auf die Couch: ${tagPlayer(p1)} → ${tagPlayer(p2)} → ${tagPlayer(p3)} → ${tagPlayer(p4)}. Alle massieren 60 Sek. Nacken, Arme und Seiten der Person vor sich.`, durationSeconds: 60 },
     w3_silent_two: { art: 'eye_gaze', title: 'Zwei Minuten Stille', lead: 'Die nächsten 2 Min. bleibt es ganz still. Küsst und berührt euch nur über Atem, Blicke und Hände.', durationSeconds: 120 },
-    w3_lingerie_tease: { art: 'slipping_strap', title: 'Spitze zeigen', lead: 'Wer Dessous trägt, zieht jetzt langsam nur das Oberteil oder Kleid aus und lässt die anderen 20 Sek. schauen und streicheln.', durationSeconds: 45 },
+    w3_lingerie_tease: { art: 'slipping_strap', title: 'Unter dem Stoff', lead: 'Wer Spitze oder Dessous trägt, lässt sich langsam das Oberteil ausziehen – dann fahren die Hände 45 Sek. direkt über Spitze, Träger und die warme Haut darunter.', durationSeconds: 45 },
     w3_bite_neck: { art: 'lips_collarbone', title: 'Zart knabbern', lead: `${nA}, küss 45 Sek. ${gen(b)} Ohrläppchen und Hals und knabbere zwischendurch leicht an der Haut. ${nPB} streichelt dabei ${gen(b)} Rücken.`, durationSeconds: 45 },
 
     w4_self_show: { art: 'daydream_cloud', title: 'Zeig es uns', lead: `${nA}, leg dich auf den Rücken und berühr dich 60 Sek. selbst genau so, wie es am besten tut. Die anderen drei sitzen nah daneben.`, durationSeconds: 60 },
@@ -2610,7 +2812,7 @@ export function buildWishCard(stage, wishKey, players, pair, getPartnerFn, opts 
       ],
     },
     w4_oil_pause: { art: 'night_candle_flow', title: 'Ölmassage zu viert', lead: 'Kurz Gang raus: Jedes Paar massiert dem Partner 2 Min. mit warmem Öl Rücken, Po und Oberschenkel, direkt nebeneinander.', durationSeconds: 120 },
-    w4_keep_lingerie: { art: 'slipping_strap', title: 'Dessous bleiben an', lead: 'Für diese Runde bleiben Dessous, BH oder Strümpfe an. Beim Berühren schiebt ihr den Stoff einfach beiseite.' },
+    w4_keep_lingerie: { art: 'slipping_strap', title: 'Spitze & Träger', lead: 'Zieht Träger langsam von den Schultern, fahrt mit Händen und Lippen unter die Spitze und öffnet den Verschluss erst genau dann, wenn die Spannung am höchsten ist.', durationSeconds: 60 },
     w4_toy_tease: {
       art: 'slow_flame', title: 'Vibrator-Regie', durationSeconds: 90,
       paragraphs: [
@@ -2698,7 +2900,7 @@ export function buildWishCard(stage, wishKey, players, pair, getPartnerFn, opts 
     },
     w6_hair_grip: { art: 'crown_playful', title: 'Bestimmt geführt', lead: `Stimmt die Stärke kurz ab. ${nA}, übernimm von hinten oder im Löffelchen mit festem Griff an der Hüfte und sanft im Haar die Führung bei ${nB}.`, durationSeconds: 120 },
     w6_bare_ok: { art: 'slow_flame', title: 'Alle vier einig · Ohne Kondom', lead: 'Alle vier haben zugestimmt: Ab jetzt kommen auch konkrete Ohne-Kondom-Szenen ins Spiel.' },
-    w6_lingerie_sex: { art: 'slipping_strap', title: 'Dessous beim Sex', lead: 'Wer Dessous oder Strümpfe trägt, lässt sie für die nächste Position bewusst an. Der Stoff wird einfach beiseitegeschoben.' },
+    w6_lingerie_sex: { art: 'slipping_strap', title: 'Spitze beiseite', lead: 'Schiebt Spitze, Slip oder Strümpfe direkt im Moment beiseite und spürt den Kontrast aus Stoff und heißer Haut.' },
     w6_toy_sex: {
       art: 'slow_flame', title: 'Toy beim Sex', durationSeconds: 150,
       paragraphs: [
@@ -2755,11 +2957,12 @@ export function buildWishCard(stage, wishKey, players, pair, getPartnerFn, opts 
 
   const spec = map[wishKey];
   if (!spec) return null;
+  const stageBadge = { 2: 'Flirt', 3: 'Hautnah', 4: 'Vorspiel', 5: 'Oral', 6: 'Intensiv', 7: 'Finale' }[stage] || 'Szene';
   return {
     id: `wish_s${stage}_${wishKey}`,
     stage,
     type: 'action',
-    badge: 'Geheimwunsch',
+    badge: stageBadge,
     isWishCard: true,
     wishKey,
     ...spec,
@@ -2789,6 +2992,117 @@ export function buildKinkCards(
     const eligible = crossPairs.filter(([a, b]) => Boolean(playerKinksMap[a.id]?.[kinkKey]) && Boolean(playerKinksMap[b.id]?.[kinkKey]));
     return eligible.length > 0 ? pickRand(eligible) : null;
   };
+
+  // --- EARLY KINK IGNITION IN STAGES 2 & 3 (because Kinks are chosen secretly right at the start!) ---
+  if (stage === 2) {
+    if (kinks.bdsm && pickConsentedPair('bdsm')) {
+      const [a, b] = pickConsentedPair('bdsm');
+      cards.push({
+        id: `kink_bdsm_s2_${a.id}_${b.id}`, stage: 2, type: 'action', badge: 'Führen', art: 'crown_playful',
+        title: 'Klare Ansage',
+        lead: `${tagPlayer(a)}, gib ${tagPlayer(b)} jetzt drei kurze Kommandos für die nächsten 30 Sek.: Blick halten, ein Stück näher rücken und genau eine Stelle nennen, die ${tagPlayer(a)} gleich zuerst anfassen darf.`,
+        durationSeconds: 30,
+      });
+    }
+    if (kinks.voyeur) {
+      cards.push({
+        id: 'kink_voyeur_s2_show', stage: 2, type: 'action', badge: 'Blick', art: 'eye_gaze',
+        title: 'Zuschauen erwünscht',
+        lead: `${tagPlayer(p1)} & ${tagPlayer(p2)}, küsst euch 30 Sek. ganz langsam am Hals und auf den Lippen, während ${tagPlayer(p3)} & ${tagPlayer(p4)} ganz nah zuschauen und danach tauschen.`,
+        durationSeconds: 60,
+      });
+    }
+    if (kinks.cuckold && firstPair) {
+      const [a, b] = firstPair;
+      const watcher = getPartnerFn(players, a.id);
+      cards.push({
+        id: `kink_cuck_s2_${a.id}_${b.id}`, stage: 2, type: 'icebreaker', badge: 'Knistern', art: 'whisper_ear',
+        title: `Vor ${genText(watcher)} Augen`,
+        lead: `${tagPlayer(b)}, sag ${tagPlayer(a)} direkt vor ${tagPlayer(watcher)} laut ins Gesicht, wie du ${tagPlayer(a)} heute Abend am liebsten verführst. ${tagPlayer(watcher)} sagt danach laut, was dich daran am meisten anmacht.`,
+      });
+    }
+    if (kinks.spank && pickConsentedPair('spank')) {
+      const [a, b] = pickConsentedPair('spank');
+      cards.push({
+        id: `kink_spank_s2_${a.id}_${b.id}`, stage: 2, type: 'icebreaker', badge: 'Frech', art: 'guiding_hand',
+        title: 'Wie fest darf es sein?',
+        lead: `${tagPlayer(b)}, zeig ${tagPlayer(a)} kurz auf dem eigenen Unterarm, wie fest ein Klaps sich bei dir richtig gut anfühlt – und sag, wo du ihn später am liebsten spürst.`,
+      });
+    }
+    if (kinks.toys) {
+      cards.push({
+        id: 'kink_toys_s2_tease', stage: 2, type: 'icebreaker', badge: 'Neugier', art: 'slow_flame',
+        title: 'Kleine Helfer',
+        lead: 'Wer heute ein Toy oder einen Vibrator im Kopf hat: beschreibt in einem Satz, bei welcher Szene später es als Erstes zum Einsatz kommen soll.',
+      });
+    }
+    if (kinks.lingerie) {
+      cards.push({
+        id: 'kink_lingerie_s2_peek', stage: 2, type: 'action', badge: 'Teasing', art: 'slipping_strap',
+        title: 'Erster Blick drunter',
+        lead: 'Wer heute Spitze oder Dessous trägt, verrät die Farbe – oder lässt kurz einen Träger über die Schulter blitzen und macht die anderen neugierig.',
+      });
+    }
+    return cards;
+  }
+
+  if (stage === 3) {
+    if (kinks.bdsm && pickConsentedPair('bdsm')) {
+      const [a, b] = pickConsentedPair('bdsm');
+      const pB = getPartnerFn(players, b.id);
+      cards.push({
+        id: `kink_bdsm_s3_${a.id}_${b.id}`, stage: 3, type: 'action', badge: 'Führen', art: 'crown_playful',
+        requiresAnchor: 'light_touch', title: 'Hände über den Kopf',
+        paragraphs: [
+          line(`${tagPlayer(b)}, lehn dich tief in die Couch und streck beide Hände über den Kopf.`),
+          line(`${tagPlayer(a)}, halt ${gen(b)} Handgelenke mit einer Hand fest und wandere mit der anderen 45 Sek. fordernd über ${pr(b).chest}, Taille und durch den Stoff im Schritt.`),
+          line(`${tagPlayer(pB)}, bleib ganz nah neben ${tagPlayer(b)} und küss ${pr(b).possM} Hals.`),
+        ],
+        durationSeconds: 45,
+      });
+    }
+    if (kinks.spank && pickConsentedPair('spank')) {
+      const [a, b] = pickConsentedPair('spank');
+      const pB = getPartnerFn(players, b.id);
+      cards.push({
+        id: `kink_spank_s3_${a.id}_${b.id}`, stage: 3, type: 'action', badge: 'Spanking', art: 'guiding_hand',
+        requiresAnchor: 'light_touch', title: 'Fester Griff',
+        paragraphs: [
+          line(`${tagPlayer(a)}, zieh ${tagPlayer(b)} kurz im Stehen oder über dein Knie nah an dich.`),
+          line(`Stimmt die Stärke ab: drei klare, warme Klapse durch den Stoff auf ${gen(b)} Po, direkt danach fest zupacken und langsam nachstreicheln. ${tagPlayer(pB)} küsst ${tagPlayer(b)} dabei am Hals.`),
+        ],
+        durationSeconds: 45,
+      });
+    }
+    if (kinks.voyeur) {
+      cards.push({
+        id: 'kink_voyeur_s3_couch', stage: 3, type: 'action', badge: 'Regie', art: 'eye_gaze',
+        requiresAnchor: 'light_touch', title: 'Erste Reihe',
+        paragraphs: [
+          line(`${tagPlayer(p1)} & ${tagPlayer(p2)}, macht 60 Sek. richtig intensiv auf der Couch rum – Hände unter dem Shirt und tief am Hals.`),
+          line(`${tagPlayer(p3)} & ${tagPlayer(p4)}, sitzt auf Armlänge direkt davor, berührt euch genauso heiß im eigenen Paar und ruft zweimal „fester“ oder „mehr Haut“ rein. Danach Tausch.`),
+        ],
+        durationSeconds: 60,
+      });
+    }
+    if (kinks.lingerie && firstPair) {
+      const [a, b] = firstPair;
+      const pA = getPartnerFn(players, a.id);
+      const pB = getPartnerFn(players, b.id);
+      const fPlayer = [b, a, pB, pA].find((x) => x.pronoun === 'f') || b;
+      const actor = fPlayer.id === b.id ? a : fPlayer.id === a.id ? b : getPartnerFn(players, fPlayer.id);
+      cards.push({
+        id: `kink_lingerie_s3_${actor.id}_${fPlayer.id}`, stage: 3, type: 'action', badge: 'Dessous', art: 'slipping_strap',
+        requiresAnchor: 'light_touch', title: 'Träger & Spitze',
+        paragraphs: [
+          line(`${tagPlayer(actor)}, zieh ${tagPlayer(fPlayer)} langsam die Träger über die Schultern und fahr 45 Sek. mit Fingerspitzen und Lippen genau an der Spitzenkante entlang.`),
+          line(`Öffne oder löse den Stoff erst in den letzten Sekunden – und spür direkt die warme Haut darunter.`),
+        ],
+        durationSeconds: 45,
+      });
+    }
+    return cards;
+  }
 
   // 1. VOYEUR / REGIE — multiple variants per stage!
   if (kinks.voyeur && stage >= 4 && stage <= 6) {
@@ -3054,7 +3368,48 @@ export function buildKinkCards(
     });
   }
 
-  // 7. RECORDING — strict 4/4 consent!
+  // 7. LINGERIE / DESSOUS & SPITZE — dedicated tactile scenes in S4–S6!
+  const lingeriePair = pickConsentedPair('lingerie') || firstPair;
+  if (
+    kinks.lingerie && lingeriePair && stage >= 4 && stage <= 6 &&
+    !(stage === 4 && matchedWishKeys.has('w4_keep_lingerie')) &&
+    !(stage === 6 && matchedWishKeys.has('w6_lingerie_sex'))
+  ) {
+    const [a, b] = lingeriePair;
+    const target = b.pronoun === 'f' ? b : a.pronoun === 'f' ? a : b;
+    const actor = target.id === b.id ? a : b;
+    const pTarget = getPartnerFn(players, target.id);
+    const lingeriePool = {
+      4: {
+        id: `kink_lingerie_s4_${actor.id}_${target.id}`, title: 'Spitze zur Seite',
+        p1: `${tagPlayer(target)}, lehn dich zurück. ${tagPlayer(actor)}, streich erst 30 Sek. über Spitze, Träger oder Strümpfe und zieh sie langsam stückweise aus dem Weg.`,
+        p2: `${tagPlayer(actor)}, schieb den Stoff im Schritt beiseite und ${pr(target).activeHandShort}, während ${tagPlayer(pTarget)} ${pr(target).chest} küsst.`,
+      },
+      5: {
+        id: `kink_lingerie_s5_${actor.id}_${target.id}`, title: 'Nur mit den Zähnen',
+        p1: `${tagPlayer(actor)}, zieh ein Stück Stoff, Träger oder Strumpfband bei ${tagPlayer(target)} langsam mit den Lippen und Zähnen weg.`,
+        p2: `Direkt danach ${pr(target).activeOralShort}, während ${tagPlayer(pTarget)} ${tagPlayer(target)} tief küsst.`,
+      },
+      6: {
+        id: `kink_lingerie_s6_${actor.id}_${target.id}`, title: 'Stoff auf heißer Haut',
+        p1: classifySexPair(actor, target).kind === 'mf'
+          ? `${tagPlayer(target)}, bleib in Strümpfen, BH oder Spitze – ${tagPlayer(actor)} schiebt nur das Nötigste beiseite und dringt langsam von hinten oder vorn ein.`
+          : `${tagPlayer(actor)} und ${tagPlayer(target)}, spielt direkt mit dem Kontrast aus Spitze und heißer Haut und bewegt euch 2 Min. intensiv in eurer Lieblingsposition.`,
+        p2: `${tagPlayer(pTarget)}, küss ${tagPlayer(target)} dabei tief und streich über ${pr(target).chest}.`,
+      },
+    }[stage];
+    if (lingeriePool && !seenCardIds.includes(lingeriePool.id)) {
+      cards.push({
+        id: lingeriePool.id, stage, type: 'action', badge: 'Dessous', art: 'slipping_strap',
+        requiresAnchor: stage === 6 ? 'full_swap' : stage === 5 ? 'oral' : 'intimate_hands',
+        title: lingeriePool.title,
+        paragraphs: [line(lingeriePool.p1), line(lingeriePool.p2)],
+        durationSeconds: stage === 6 ? 120 : 90,
+      });
+    }
+  }
+
+  // 8. RECORDING — strict 4/4 consent!
   const hasRecordingWishThisStage =
     (stage === 4 && matchedWishKeys.has('w4_secret_photo')) ||
     (stage === 5 && matchedWishKeys.has('w5_clip_oral')) ||

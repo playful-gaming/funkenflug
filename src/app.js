@@ -1,4 +1,4 @@
-import { STAGES, STAGE_CHECKIN_CONFIG, KINKS, CLOTHING_LABELS, escapeHtml } from './cards.js';
+import { STAGES, STAGE_CHECKIN_CONFIG, KINKS, escapeHtml } from './cards.js';
 import { ICONS, renderCardArt } from './art.js';
 import {
   shuffle,
@@ -7,6 +7,8 @@ import {
   getPartner,
   getCrossCouplePlayers,
   setBaseContact,
+  setBaseKinks,
+  markBaseCheckinComplete,
   setAllClothingLevel,
   saveStageCheckin,
   evaluateStageCheckin,
@@ -34,7 +36,10 @@ const STAGE_ART = {
 };
 
 let state = null;
-let view = 'welcome'; // welcome | setup | shield | base_checkin | stage_preview | stage_checkin | checkin_result | play | stage_end | hands_free
+let view = 'welcome'; // welcome | tutorial | setup | shield | base_checkin | base_kinks | stage_preview | stage_checkin | checkin_result | play | stage_end | hands_free
+let tutorialStep = 0;
+let tutorialSeen = false;
+let tutorialSwipeNote = '';
 let setupDraft = [
   { name: '', pronoun: 'f' },
   { name: '', pronoun: 'm' },
@@ -48,7 +53,7 @@ let checkinOutcome = null;
 let menuOpen = false;
 let riskChoice = null;
 let mixingTimerId = null;
-let mixingCaption = 'Eure Swipes werden gemischt …';
+let mixingCaption = 'Eure Kärtchen werden gemischt …';
 
 let timerState = { cardId: null, total: 0, remaining: 0, running: false, intervalId: null };
 let wakeLockSentinel = null;
@@ -277,10 +282,15 @@ function openCurrentCheckinPlayer() {
 
   if (checkinFlow.kind === 'base') {
     const others = getCrossCouplePlayers(state.players, player.id);
-    checkinFlow.draft = {};
+    const contacts = {};
     for (const o of others) {
-      checkinFlow.draft[o.id] = state.baseContact[player.id]?.[o.id] === 'no' ? 'no' : 'yes';
+      contacts[o.id] = state.baseContact[player.id]?.[o.id] === 'no' ? 'no' : 'yes';
     }
+    const kinks = {};
+    for (const k of KINKS) {
+      kinks[k.key] = Boolean(state.kinks[player.id]?.[k.key]);
+    }
+    checkinFlow.draft = { contacts, kinks };
     view = 'base_checkin';
   } else {
     const targetStage = checkinFlow.targetStage;
@@ -414,7 +424,8 @@ function submitCurrentCheckinPlayer() {
   if (!player) return;
 
   if (checkinFlow.kind === 'base') {
-    setBaseContact(state, player.id, checkinFlow.draft);
+    setBaseContact(state, player.id, checkinFlow.draft.contacts);
+    setBaseKinks(state, player.id, checkinFlow.draft.kinks);
   } else {
     const payload = {
       ready: checkinFlow.draft.ready,
@@ -440,6 +451,7 @@ function submitCurrentCheckinPlayer() {
   }
 
   if (checkinFlow.kind === 'base') {
+    markBaseCheckinComplete(state);
     checkinFlow = null;
     checkinOutcome = { advanced: true, stage: 1 };
     persist();
@@ -452,7 +464,7 @@ function submitCurrentCheckinPlayer() {
   checkinOutcome = evaluateStageCheckin(state, targetStage);
   checkinFlow = null;
   persist();
-  showMixingTransition('Eure Swipes werden gemischt …', 1100);
+  showMixingTransition('Eure Kärtchen werden gemischt …', 1100);
 }
 
 function showMixingTransition(caption, durationMs = 1050) {
@@ -489,9 +501,12 @@ function extractParagraphAccent(html) {
 function renderWelcome() {
   return `
     <section class="flow-screen">
-      <div class="flow-center">
-        <div class="brand-kicker">${ICONS.spark} Funkenflug</div>
+      <div class="row-between">
+        <span class="brand-kicker">${ICONS.spark} Funkenflug</span>
+        <button class="icon-btn" data-action="open-tutorial">Wie es läuft</button>
+      </div>
 
+      <div class="flow-center">
         <div class="welcome-art" aria-hidden="true">
           ${renderCardArt('eye_gaze')}
         </div>
@@ -505,8 +520,122 @@ function renderWelcome() {
       </div>
 
       <div class="welcome-actions">
-        <button class="btn btn-primary" data-action="go-setup">Abend beginnen</button>
+        <button class="btn btn-primary" data-action="start-abend">Abend beginnen</button>
         <button class="demo-link" data-action="quick-demo">Demo mit Janina, Tom, Lisa &amp; Ben</button>
+      </div>
+    </section>
+  `;
+}
+
+function renderTutorial() {
+  const dots = [0, 1, 2].map((i) => `<span class="swipe-dot ${i < tutorialStep ? 'done' : i === tutorialStep ? 'current' : 'pending'}"></span>`).join('');
+
+  if (tutorialStep === 0) {
+    return `
+      <section class="flow-screen">
+        <div class="row-between">
+          <span class="eyebrow">So läuft’s · 1 / 3</span>
+          <button class="icon-btn" data-action="skip-tutorial">Überspringen</button>
+        </div>
+
+        <div class="swipe-progress">${dots}</div>
+
+        <div class="flow-center">
+          <div class="stack-xs" style="align-items:center;">
+            <h2 class="screen-title">Sieben Stufen,<br />ein Handy</h2>
+            <p class="subtitle" style="max-width:310px;">
+              Das Handy liegt in der Mitte. Ihr steigert euch nur so weit, wie alle vier wirklich Lust haben.
+            </p>
+          </div>
+
+          <div class="tutorial-ladder" aria-hidden="true">
+            <div class="ladder-row"><span class="ladder-dot" style="background:#dfb081"></span><span><strong>1 – 2</strong> Ankommen, Flirt &amp; freche Fragen</span></div>
+            <div class="ladder-row"><span class="ladder-dot" style="background:#dc777a"></span><span><strong>3 – 4</strong> Hautnah, Küsse &amp; Hände</span></div>
+            <div class="ladder-row"><span class="ladder-dot" style="background:#cb485c"></span><span><strong>5 – 6</strong> Atemlos, Oral &amp; echte 4er-Szenen</span></div>
+            <div class="ladder-row"><span class="ladder-dot" style="background:#e0655d"></span><span><strong>7</strong> Fallen lassen – euer Finale</span></div>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button class="btn btn-primary" data-action="tutorial-next">Weiter</button>
+        </div>
+      </section>
+    `;
+  }
+
+  if (tutorialStep === 1) {
+    return `
+      <section class="swipe-screen">
+        <div class="row-between">
+          <span class="eyebrow">Probier’s aus · 2 / 3</span>
+          <button class="icon-btn" data-action="skip-tutorial">Überspringen</button>
+        </div>
+
+        <div class="swipe-progress">${dots}</div>
+
+        <div class="swipe-stage">
+          <div class="swipe-deck" data-swipe-deck>
+            <div class="swipe-card-ghost" aria-hidden="true"></div>
+            <div class="swipe-card" data-swipe-card>
+              <div class="swipe-stamp yes" data-stamp-yes>Ja</div>
+              <div class="swipe-stamp no" data-stamp-no>Nein</div>
+              <div class="row-between">
+                <span class="eyebrow">Test-Kärtchen</span>
+                <span class="eyebrow-muted">Wischen oder tippen</span>
+              </div>
+              ${renderCardArt('first_kiss_embrace')}
+              <div class="swipe-lead-in">Kannst du dir gleich vorstellen …</div>
+              <h2 class="swipe-question">… einen richtig guten Kuss zu probieren?</h2>
+              <p class="swipe-hint">Zieh die Karte nach links oder rechts – niemand erfährt je deine Antwort.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="swipe-actions">
+          <button type="button" class="swipe-btn no" data-action="tutorial-swipe-no">
+            <span class="swipe-btn-icon">✕</span>
+            <span>Nein</span>
+          </button>
+          <div class="swipe-undo-spacer"></div>
+          <button type="button" class="swipe-btn yes" data-action="tutorial-swipe-yes">
+            <span class="swipe-btn-icon">✓</span>
+            <span>Ja</span>
+          </button>
+        </div>
+      </section>
+    `;
+  }
+
+  return `
+    <section class="flow-screen">
+      <div class="row-between">
+        <span class="eyebrow">Geheimfunken · 3 / 3</span>
+        <button class="icon-btn" data-action="skip-tutorial">Überspringen</button>
+      </div>
+
+      <div class="swipe-progress">${dots}</div>
+
+      <div class="flow-center">
+        ${tutorialSwipeNote ? `<p class="tutorial-feedback">${tutorialSwipeNote}</p>` : ''}
+
+        <div class="tutorial-spark-card">
+          <div class="row-between">
+            <span class="eyebrow wild-label">Geheimfunke</span>
+            <span class="eyebrow-muted">Nur vielleicht</span>
+          </div>
+          <p style="font-family:var(--font-serif); font-size:1.32rem; line-height:1.2; color:var(--text);">
+            Manchmal blitzt ein Moment auf, der einen Tick heißer ist als die aktuelle Runde.
+          </p>
+          <p class="micro">
+            Er landet nur im Deck, wenn alle Beteiligten heimlich Ja sagen – und im Spiel verrät keine Karte, wer ihn ausgelöst hat.
+          </p>
+        </div>
+
+        <p class="trust-note">${ICONS.lock} Gleich tragt ihr eure Namen ein und verratet geheim eure Vorlieben.</p>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-primary" data-action="finish-tutorial">Los, Namen eintragen</button>
       </div>
     </section>
   `;
@@ -584,7 +713,7 @@ function renderStagePreview() {
         <p class="trust-note">${ICONS.lock} Geheim für jeden – wer warten will, bremst anonym.</p>
       </div>
       <div class="action-bar">
-        <button class="btn btn-primary" data-action="begin-private-cards">Swipe-Runde starten</button>
+        <button class="btn btn-primary" data-action="begin-private-cards">Geheime Kärtchen starten</button>
         <button class="btn btn-ghost" data-action="cancel-preview">Noch hier bleiben</button>
       </div>
     </section>
@@ -593,24 +722,23 @@ function renderStagePreview() {
 
 function renderShield() {
   const player = getCurrentCheckinPlayer();
-  const initial = escapeHtml(player.name.charAt(0).toUpperCase());
   const isBase = checkinFlow.kind === 'base';
   const kicker = isBase
-    ? `Privates Kärtchen · ${checkinFlow.stepIndex + 1} / 4`
+    ? `Start-Kärtchen · ${checkinFlow.stepIndex + 1} / 4`
     : `${STAGES[checkinFlow.targetStage - 1].title} · ${checkinFlow.stepIndex + 1} / 4`;
   const note = isBase
-    ? 'Niemand sieht deine Auswahl – jede Runde fragt später einzeln.'
+    ? 'Kurz geheim einstellen, wen du spüren magst und worauf du Lust hast.'
     : `Tippe erst, wenn nur ${escapeHtml(player.name)} aufs Display schaut.`;
 
   return `
     <section class="flow-screen">
       <div class="flow-center">
         <span class="eyebrow-muted">${kicker}</span>
-        <div class="player-monogram" style="--orb-color:${player.color}">${initial}</div>
+        <span class="shield-rule" style="background:${player.color}" aria-hidden="true"></span>
         <div class="stack-xs" style="align-items:center;">
           <span class="handoff-cue">Handy weitergeben an</span>
-          <h2 class="hero-title" style="font-size:2.2rem;">${escapeHtml(player.name)}</h2>
-          <p class="subtitle" style="max-width:300px; margin-top:4px;">${note}</p>
+          <h2 class="shield-name">${escapeHtml(player.name)}</h2>
+          <p class="subtitle" style="max-width:300px; margin-top:6px;">${note}</p>
         </div>
       </div>
 
@@ -628,7 +756,7 @@ function renderBaseCheckin() {
   const others = getCrossCouplePlayers(state.players, player.id);
 
   const optionBtn = (targetId, val, label) => `
-    <button type="button" class="chip ${checkinFlow.draft[targetId] === val ? 'selected' : ''}"
+    <button type="button" class="chip ${checkinFlow.draft.contacts[targetId] === val ? 'selected' : ''}"
             data-action="base-pick" data-target="${targetId}" data-val="${val}">${label}</button>
   `;
 
@@ -636,7 +764,7 @@ function renderBaseCheckin() {
     <section class="flow-screen">
       <div class="row-between">
         <span class="eyebrow" style="color:${player.color}">${escapeHtml(player.name)}</span>
-        <span class="eyebrow-muted">${checkinFlow.stepIndex + 1} / 4</span>
+        <span class="eyebrow-muted">Schritt 1 / 2</span>
       </div>
 
       <div class="stack-xs">
@@ -666,6 +794,41 @@ function renderBaseCheckin() {
               </div>
             </div>
           `).join('')}
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-primary" data-action="base-next-kinks">Weiter zu deinen Vorlieben</button>
+      </div>
+    </section>
+  `;
+}
+
+function renderBaseKinks() {
+  const player = getCurrentCheckinPlayer();
+  const { kinks } = checkinFlow.draft;
+
+  return `
+    <section class="flow-screen">
+      <div class="row-between">
+        <span class="eyebrow" style="color:${player.color}">${escapeHtml(player.name)} · Schritt 2 / 2</span>
+        <button type="button" class="icon-btn" data-action="base-back-contact">${ICONS.back} Zurück</button>
+      </div>
+
+      <div class="stack-xs">
+        <h2 class="screen-title">Worauf hast du heute Lust?</h2>
+        <p class="subtitle">Verrate geheim deine Vorlieben – nur was zusammenpasst, fließt unauffällig ins Spiel ein.</p>
+      </div>
+
+      <div class="play-stage">
+        <div class="wish-zone">
+          <span class="micro">Optional · alles bleibt verdeckt</span>
+          <div class="chip-group">
+            ${KINKS.map((k) => `
+              <button type="button" class="chip ${kinks[k.key] ? 'selected' : ''}"
+                      data-action="toggle-kink" data-key="${k.key}">${k.label}</button>
+            `).join('')}
+          </div>
         </div>
       </div>
 
@@ -728,7 +891,7 @@ function renderStageCheckin() {
 
             <div class="row-between">
               <span class="eyebrow ${isWildcard ? 'wild-label' : ''}">${escapeHtml(card.badge || 'Frage')}</span>
-              ${isWildcard ? '<span class="eyebrow-muted">Nur bei Match</span>' : ''}
+              ${isWildcard ? '<span class="eyebrow-muted">Nur vielleicht</span>' : ''}
             </div>
 
             ${card.art ? renderCardArt(card.art) : ''}
@@ -737,7 +900,7 @@ function renderStageCheckin() {
             <h2 class="swipe-question">${escapeHtml(card.question)}</h2>
             ${card.hint ? `<p class="swipe-hint">${escapeHtml(card.hint)}</p>` : ''}
 
-            ${isWildcard ? '<div class="swipe-card-foot micro">Bleibt verdeckt – landet nur bei Match im Deck.</div>' : ''}
+            ${isWildcard ? '<div class="swipe-card-foot micro">Ein Schritt heißer – kommt nur, wenn alle Beteiligten heimlich Ja sagen.</div>' : ''}
           </div>
         </div>
       </div>
@@ -891,7 +1054,7 @@ function renderCheckinResult() {
           ${renderCardArt(STAGE_ART[stage])}
           <span class="eyebrow">${stage === 1 ? 'Runde 1 von 7' : 'Alle vier sind bereit'}</span>
           <h2 class="hero-title" style="font-size:2.15rem;">${stageMeta.title}</h2>
-          <p class="subtitle" style="max-width:330px;">${stage === 1 ? stageMeta.intro : 'Eure Swipes wurden gemischt. Die erste Karte wartet.'}</p>
+          <p class="subtitle" style="max-width:330px;">${stage === 1 ? stageMeta.intro : 'Eure Kärtchen wurden gemischt. Die erste Karte wartet.'}</p>
         </div>
         <div class="action-bar">
           <button class="btn btn-primary" data-action="enter-play">Los geht’s</button>
@@ -1078,7 +1241,7 @@ function renderStageEnd() {
       <div class="action-bar">
         ${nextMeta ? `
           <button class="btn btn-primary" data-action="start-next-checkin-direct" data-stage="${nextStage}">
-            Swipe-Runde für Runde ${nextStage} starten
+            Geheime Kärtchen · Runde ${nextStage}
           </button>
         ` : `
           <button class="btn btn-primary" data-action="open-hands-free">${ICONS.moon} Handy weglegen</button>
@@ -1174,11 +1337,20 @@ function renderMenuModal() {
 let swipeAnimLock = false;
 
 function triggerAnimatedSwipe(accepted) {
-  if (swipeAnimLock || view !== 'stage_checkin') return;
+  const isTutorialSwipe = view === 'tutorial' && tutorialStep === 1;
+  if (swipeAnimLock || (view !== 'stage_checkin' && !isTutorialSwipe)) return;
   const cardEl = appEl.querySelector('[data-swipe-card]');
   const deckEl = appEl.querySelector('[data-swipe-deck]');
   if (!cardEl) {
-    answerSwipeCard(accepted);
+    if (isTutorialSwipe) {
+      tutorialSwipeNote = accepted
+        ? 'Genau so – ein Ja zählt nur, wenn die anderen auch mitziehen.'
+        : 'Genau so – ein Nein bleibt immer geheim, ohne jede Erklärung.';
+      tutorialStep = 2;
+      render();
+    } else {
+      answerSwipeCard(accepted);
+    }
     return;
   }
   swipeAnimLock = true;
@@ -1190,14 +1362,22 @@ function triggerAnimatedSwipe(accepted) {
   cardEl.style.opacity = '0';
   setTimeout(() => {
     swipeAnimLock = false;
-    answerSwipeCard(accepted);
+    if (isTutorialSwipe) {
+      tutorialSwipeNote = accepted
+        ? 'Genau so – ein Ja zählt nur, wenn die anderen auch mitziehen.'
+        : 'Genau so – ein Nein bleibt immer geheim, ohne jede Erklärung.';
+      tutorialStep = 2;
+      render();
+    } else {
+      answerSwipeCard(accepted);
+    }
   }, 185);
 }
 
 let activeDrag = null;
 
 appEl.addEventListener('pointerdown', (e) => {
-  if (swipeAnimLock || view !== 'stage_checkin') return;
+  if (swipeAnimLock || (view !== 'stage_checkin' && !(view === 'tutorial' && tutorialStep === 1))) return;
   const cardEl = e.target.closest('[data-swipe-card]');
   if (!cardEl) return;
   activeDrag = {
@@ -1273,10 +1453,12 @@ function render() {
   let html = '';
   switch (view) {
     case 'welcome': html = renderWelcome(); break;
+    case 'tutorial': html = renderTutorial(); break;
     case 'setup': html = renderSetup(); break;
     case 'stage_preview': html = renderStagePreview(); break;
     case 'shield': html = renderShield(); break;
     case 'base_checkin': html = renderBaseCheckin(); break;
+    case 'base_kinks': html = renderBaseKinks(); break;
     case 'stage_checkin': html = renderStageCheckin(); break;
     case 'stage_checkin_stay': html = renderStageCheckinStay(); break;
     case 'stage_checkin_veto': html = renderStageCheckinVeto(); break;
@@ -1306,6 +1488,38 @@ appEl.addEventListener('click', (e) => {
   if (action === 'close-menu-backdrop' && e.target !== el) return;
 
   switch (action) {
+    case 'start-abend':
+      if (!tutorialSeen) {
+        tutorialStep = 0;
+        tutorialSwipeNote = '';
+        view = 'tutorial';
+      } else {
+        view = 'setup';
+      }
+      render();
+      break;
+    case 'open-tutorial':
+      tutorialStep = 0;
+      tutorialSwipeNote = '';
+      view = 'tutorial';
+      render();
+      break;
+    case 'tutorial-next':
+      tutorialStep = Math.min(2, tutorialStep + 1);
+      render();
+      break;
+    case 'tutorial-swipe-yes':
+      triggerAnimatedSwipe(true);
+      break;
+    case 'tutorial-swipe-no':
+      triggerAnimatedSwipe(false);
+      break;
+    case 'skip-tutorial':
+    case 'finish-tutorial':
+      tutorialSeen = true;
+      view = 'setup';
+      render();
+      break;
     case 'go-setup': view = 'setup'; render(); break;
     case 'go-welcome': view = 'welcome'; render(); break;
 
@@ -1350,7 +1564,17 @@ appEl.addEventListener('click', (e) => {
     case 'open-checkin': openCurrentCheckinPlayer(); break;
 
     case 'base-pick':
-      checkinFlow.draft[el.dataset.target] = el.dataset.val;
+      checkinFlow.draft.contacts[el.dataset.target] = el.dataset.val;
+      render();
+      break;
+
+    case 'base-next-kinks':
+      view = 'base_kinks';
+      render();
+      break;
+
+    case 'base-back-contact':
+      view = 'base_checkin';
       render();
       break;
 

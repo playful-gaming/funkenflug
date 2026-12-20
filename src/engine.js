@@ -157,6 +157,15 @@ export function setBaseContact(state, fromId, targetMap) {
   state.baseContact[fromId] = { ...state.baseContact[fromId], ...targetMap };
 }
 
+export function setBaseKinks(state, playerId, kinksMap) {
+  if (!kinksMap) return;
+  state.kinks[playerId] = { ...(state.kinks[playerId] || {}), ...kinksMap };
+}
+
+export function markBaseCheckinComplete(state) {
+  state.kinksAsked = true;
+}
+
 export function setAllClothingLevel(state, level) {
   for (const p of state.players) {
     state.clothing[p.id] = Math.max(0, Math.min(3, level));
@@ -314,90 +323,62 @@ export function buildSwipeDeckForPlayer(
     },
   ];
 
-  // --- PHASE 1: "Kannst du dir gleich vorstellen …" (ultra-scannable Basics!) ---
+  // --- PHASE 1: "Kannst du dir gleich vorstellen …" (proper grammatical German questions, per person!) ---
   if (targetStage === 2) {
     if ((state.clothing[player.id] ?? 3) > 2) {
       cards.push({
         id: 'sw_skin_2', kind: 'skin', phase: 'imagine', skinTarget: 2, badge: 'Kleidung', art: 'unbutton_collar',
-        question: 'Ein bequemes Teil ablegen',
+        question: '… ein bequemes Teil abzulegen?',
         hint: 'Schuhe, Pulli oder erste Knöpfe.',
       });
     }
     cards.push(
       {
         id: 'sw_s2_flirt', kind: 'self', phase: 'imagine', key: 'flirtBets', badge: 'Stimmung', art: 'whisper_ear',
-        question: `Freche Flirt-Wetten mit ${activeTargets[0].name}`,
+        question: `… frech mit ${activeTargets[0].name} zu wetten?`,
       },
       {
         id: 'sw_s2_couch', kind: 'self', phase: 'imagine', key: 'moveCouch', badge: 'Nähe', art: 'closer_chairs',
-        question: 'Am Ende alle vier eng auf die Couch',
+        question: '… am Ende alle vier eng auf die Couch zu rücken?',
       }
     );
   } else if (targetStage === 3) {
-    if (openOthers.length === 2) {
+    for (const o of openOthers) {
       cards.push({
-        id: 'sw_s3_touch_all', kind: 'target_multi', phase: 'imagine', targetIds: openOthers.map((o) => o.id), key: 'touch',
-        badge: 'Angezogen', art: 'hands_tracing_waist',
-        question: `Mit ${openOthers[0].name} & ${openOthers[1].name} angezogen rummachen`,
+        id: `sw_s3_touch_${o.id}`, kind: 'target', phase: 'imagine', targetId: o.id, key: 'touch', badge: 'Angezogen', art: 'hands_tracing_waist',
+        question: `… mit ${o.name} angezogen rumzumachen?`,
       });
-      for (const o of openOthers) {
-        cards.push({
-          id: `sw_s3_kiss_${o.id}`, kind: 'target', phase: 'imagine', targetId: o.id, key: 'kiss', badge: 'Kuss', art: 'first_kiss_embrace',
-          question: `${o.name} richtig küssen`,
-        });
-      }
-    } else {
-      for (const o of openOthers) {
-        cards.push({
-          id: `sw_s3_touch_${o.id}`, kind: 'target', phase: 'imagine', targetId: o.id, key: 'touch', badge: 'Angezogen', art: 'hands_tracing_waist',
-          question: `Mit ${o.name} angezogen rummachen`,
-        });
-        cards.push({
-          id: `sw_s3_kiss_${o.id}`, kind: 'target', phase: 'imagine', targetId: o.id, key: 'kiss', badge: 'Kuss', art: 'first_kiss_embrace',
-          question: `${o.name} richtig küssen`,
-        });
-      }
+      cards.push({
+        id: `sw_s3_kiss_${o.id}`, kind: 'target', phase: 'imagine', targetId: o.id, key: 'kiss', badge: 'Kuss', art: 'first_kiss_embrace',
+        question: `… ${o.name} richtig zu küssen?`,
+      });
     }
     if ((state.clothing[player.id] ?? 3) > 1) {
       cards.push({
         id: 'sw_skin_1', kind: 'skin', phase: 'imagine', skinTarget: 1, badge: 'Kleidung', art: 'slipping_strap',
-        question: 'Bis zur Unterwäsche ausziehen',
+        question: '… dich bis zur Unterwäsche auszuziehen?',
       });
     }
   } else if (targetStage === 4) {
-    if (openOthers.length === 2) {
+    for (const o of openOthers) {
       cards.push({
-        id: 'sw_s4_upper_all', kind: 'target_multi', phase: 'imagine', targetIds: openOthers.map((o) => o.id), key: 'upperBody',
-        badge: 'Haut', art: 'lips_collarbone',
-        question: `${openOthers[0].name} & ${openOthers[1].name} an Brust, Bauch & Po anfassen`,
+        id: `sw_s4_upper_${o.id}`, kind: 'target', phase: 'imagine', targetId: o.id, key: 'upperBody', badge: 'Haut', art: 'lips_collarbone',
+        question: `… ${o.name} an ${pr(o).chestPlain}, Bauch & Po anzufassen?`,
       });
-      for (const o of openOthers) {
-        cards.push({
-          id: `sw_s4_hands_${o.id}`, kind: 'target', phase: 'imagine', targetId: o.id, key: 'intimateHands', badge: 'Hände', art: 'entwined_hands_intimate',
-          question: pr(o).imagineGiveHand,
-        });
-      }
-    } else {
-      for (const o of openOthers) {
-        cards.push({
-          id: `sw_s4_upper_${o.id}`, kind: 'target', phase: 'imagine', targetId: o.id, key: 'upperBody', badge: 'Haut', art: 'lips_collarbone',
-          question: `${o.name} an Brust, Bauch & Po anfassen`,
-        });
-        cards.push({
-          id: `sw_s4_hands_${o.id}`, kind: 'target', phase: 'imagine', targetId: o.id, key: 'intimateHands', badge: 'Hände', art: 'entwined_hands_intimate',
-          question: pr(o).imagineGiveHand,
-        });
-      }
+      cards.push({
+        id: `sw_s4_hands_${o.id}`, kind: 'target', phase: 'imagine', targetId: o.id, key: 'intimateHands', badge: 'Hände', art: 'entwined_hands_intimate',
+        question: pr(o).imagineGiveHand,
+      });
     }
     if ((state.clothing[player.id] ?? 3) > 0) {
       cards.push({
         id: 'sw_skin_0', kind: 'skin', phase: 'imagine', skinTarget: 0, badge: 'Kleidung', art: 'bare_back_sheet',
-        question: 'Ganz nackt sein oder Dessous anlassen',
+        question: '… dich ganz auszuziehen?',
       });
     }
     cards.push({
       id: 'sw_s4_sameroom', kind: 'self', phase: 'imagine', key: 'sameRoom', badge: 'Im Raum', art: 'two_couples_bed',
-      question: `Mit ${partner.name} direkt neben dem anderen Paar heiß werden`,
+      question: `… mit ${partner.name} direkt neben dem anderen Paar heiß zu werden?`,
     });
   } else if (targetStage === 5) {
     for (const o of openOthers) {
@@ -413,51 +394,51 @@ export function buildSwipeDeckForPlayer(
     if ((state.clothing[player.id] ?? 3) > 0 && (state.skinLimit[player.id] ?? 3) > 0) {
       cards.push({
         id: 'sw_skin_0_late', kind: 'skin', phase: 'imagine', skinTarget: 0, badge: 'Kleidung', art: 'bare_back_sheet',
-        question: 'Jetzt ganz nackt sein',
+        question: '… dich jetzt ganz auszuziehen?',
       });
     }
   } else if (targetStage === 6) {
     for (const o of openOthers) {
       cards.push({
         id: `sw_s6_sex_${o.id}`, kind: 'target', phase: 'imagine', targetId: o.id, key: 'sex', badge: 'Sex', art: 'embrace_from_behind',
-        question: `Mit ${o.name} schlafen`,
+        question: `… mit ${o.name} zu schlafen?`,
       });
     }
     if (hasMf) {
       cards.push({
         id: 'sw_s6_bare', kind: 'wish', phase: 'imagine', wishKey: 'w6_bare_ok', badge: '4/4 Consent', art: 'slow_flame',
-        question: 'Sex ohne Kondom',
-        hint: 'Nur aktiv, wenn alle 4 Ja swipen.',
+        question: '… Sex ohne Kondom zu haben?',
+        hint: 'Nur aktiv, wenn alle 4 Ja sagen.',
       });
     }
     if ((state.clothing[player.id] ?? 3) > 0 && (state.skinLimit[player.id] ?? 3) > 0) {
       cards.push({
         id: 'sw_skin_0_s6', kind: 'skin', phase: 'imagine', skinTarget: 0, badge: 'Kleidung', art: 'bare_back_sheet',
-        question: 'Jetzt ganz nackt sein',
+        question: '… dich jetzt ganz auszuziehen?',
       });
     }
   } else if (targetStage === 7) {
     for (const o of openOthers) {
       cards.push({
         id: `sw_s7_climax_${o.id}`, kind: 'target', phase: 'imagine', targetId: o.id, key: 'climaxTogether', badge: 'Finale', art: 'slow_flame',
-        question: `Mit ${o.name} bis zum Orgasmus gehen`,
+        question: `… mit ${o.name} bis zum Orgasmus zu gehen?`,
       });
     }
     cards.push({
       id: 'sw_s7_watched', kind: 'self', phase: 'imagine', key: 'climaxWatched', badge: 'Finale', art: 'eye_gaze',
-      question: 'Vor den anderen kommen & zuschauen',
+      question: '… vor den anderen zu kommen und zuzuschauen?',
     });
     if (hasMf) {
       cards.push({
         id: 'sw_s7_bare', kind: 'wish', phase: 'imagine', wishKey: 'w7_bare', badge: '4/4 Consent', art: 'night_candle_flow',
-        question: 'Ohne Kondom bis zum Schluss',
-        hint: 'Nur aktiv, wenn alle 4 Ja swipen.',
+        question: '… ohne Kondom bis zum Schluss zu gehen?',
+        hint: 'Nur aktiv, wenn alle 4 Ja sagen.',
       });
     }
   }
 
-  // --- PHASE 2: "Dieser Moment wäre jetzt heiß …" (fast, vivid Wildcards: 2–3 in S2–S6, 1 in S7!) ---
-  const wildcardLimit = targetStage === 7 ? 1 : (cards.length >= 4 ? 2 : 3);
+  // --- PHASE 2: "Dieser Moment wäre jetzt heiß …" (Geheimfunken: 1–3 cards, compact <= 8 total!) ---
+  const wildcardLimit = targetStage === 7 ? 1 : (cards.length >= 7 ? 1 : cards.length >= 4 ? 2 : 3);
   const wildcards = [];
   const usedTemplates = new Set();
   const excludedWishKeys = new Set(cards.filter((c) => c.kind === 'wish').map((c) => c.wishKey));
@@ -480,7 +461,7 @@ export function buildSwipeDeckForPlayer(
         kind: 'chain_followup',
         phase: 'hot',
         chainId: chain.id,
-        badge: 'Wildcard',
+        badge: 'Geheimfunke',
         art: pending.art || 'spark_compliment',
         question: pending.question,
         hint: pending.hint || '',
@@ -908,7 +889,7 @@ export function buildSwipeDeckForPlayer(
         kind: 'chain_trigger',
         phase: 'hot',
         chainSpec: chosen,
-        badge: 'Wildcard',
+        badge: 'Geheimfunke',
         art: chosen.art,
         question: chosen.question,
         hint: chosen.hint || '',
@@ -918,7 +899,7 @@ export function buildSwipeDeckForPlayer(
     }
   }
 
-  // 3. Fill remaining Wildcard slots from rotating stage Wishes, then SHUFFLE wildcards!
+  // 3. Fill remaining Geheimfunke slots from rotating stage Wishes, then SHUFFLE!
   const wishList = getWishesForStage(targetStage, state.kinks[player.id], computeActiveKinks(state), offeredWishKeys);
   for (const w of shuffle(wishList)) {
     if (wildcards.length >= wildcardLimit) break;
@@ -928,10 +909,10 @@ export function buildSwipeDeckForPlayer(
       kind: 'wish',
       phase: 'hot',
       wishKey: w.key,
-      badge: w.requireAll ? 'Wildcard · Alle 4' : 'Wildcard',
+      badge: w.requireAll ? 'Geheimfunke · Alle 4' : 'Geheimfunke',
       art: 'crown_playful',
       question: w.label,
-      hint: w.requireAll ? 'Nur wenn alle 4 Ja swipen.' : '',
+      hint: w.requireAll ? 'Kommt nur, wenn alle 4 Ja sagen.' : '',
     });
   }
 
@@ -1308,7 +1289,7 @@ function compactShuffle(cards, maxLen) {
   const tier1Chains = cards.filter((c) => c.id.startsWith('chain_'));
   const tier2Bare = cards.filter((c) => c.id.startsWith('bare_'));
   const tier3Rec = cards.filter((c) => c.id === 'kink_recording_once');
-  const tier4Kinks = shuffle(cards.filter((c) => c.id.startsWith('kink_') && c.id !== 'kink_recording_once')).slice(0, 1);
+  const tier4Kinks = shuffle(cards.filter((c) => c.id.startsWith('kink_') && c.id !== 'kink_recording_once')).slice(0, 2);
   const tier5Special = shuffle(cards.filter((c) => c.id.startsWith('fourway_') || c.id.startsWith('wish_')));
   const ordered = [...tier1Chains, ...tier2Bare, ...tier3Rec, ...tier4Kinks, ...tier5Special];
   const kept = [];
@@ -1362,7 +1343,7 @@ export function buildStageQueue(state, stage, { unseenOnly = false } = {}) {
   const pairCounts = {};
 
   if (stage === 1) {
-    return pickPlayfulMix(state, buildStage1Cards(players, state.seedBase, { reunion: Boolean(state.reunion) }), 6, 3);
+    return pickPlayfulMix(state, buildStage1Cards(players, state.seedBase, { reunion: Boolean(state.reunion) }), 7, 3);
   }
 
   const matches = computeStageMatches(state, stage);
@@ -1385,27 +1366,29 @@ export function buildStageQueue(state, stage, { unseenOnly = false } = {}) {
     }
     // Guarantee `s2_comfy_undress` in Stage 2 whenever players consented to loosen up!
     const guaranteed = matches.willingTo2.some((p) => (state.clothing[p.id] ?? 3) >= 3) ? ['s2_comfy_undress'] : [];
-    const batch = pickPlayfulMix(state, all, 6, 3, guaranteed);
+    const batch = pickPlayfulMix(state, all, 7, 3, guaranteed);
+    const s2Kinks = buildKinkCards(2, players, activeKinks, openCrossPairs, getPartner, state.seenCardIds, matchedWishesNow, state.kinks);
+    batch.push(...shuffle(s2Kinks).slice(0, 1));
     appendWishCards(state, 2, batch, openCrossPairs, { maxCount: 2, pairCounts });
     appendChainCards(state, 2, batch);
+    const capped = compactShuffle(batch, allowCouchMove && !state.seenCardIds.includes('s2_move_couch') ? 11 : 12);
     if (allowCouchMove && !state.seenCardIds.includes('s2_move_couch')) {
-      batch.push(buildStage2CouchMoveCard(players, openCrossPairs));
+      capped.push(buildStage2CouchMoveCard(players, openCrossPairs));
     }
-    return dedupeRound(batch);
+    return dedupeRound(capped);
   }
 
   const queue = [];
 
   if (stage === 3) {
     const s3ChainTemplates = new Set((state.matchedChains?.[3] || []).map((ch) => ch.template));
-    // Rich clothed make-out ramp: 5 heavy clothed petting variants (0..4) + 5 playful touch variants (5..9)
-    // Skip duplicate clothed-crotch variant (0) if `crotch_over` chain already matched!
-    const clothedEroticPool = s3ChainTemplates.has('crotch_over') ? [1, 2, 3, 4] : [0, 1, 2, 3, 4];
+    // Rich clothed make-out ramp: 7 heavy clothed petting & breast-tease variants (0..6) + 5 playful touch variants (7..11)
+    const clothedEroticPool = s3ChainTemplates.has('crotch_over') ? [1, 2, 3, 4, 5, 6] : [0, 1, 2, 3, 4, 5, 6];
     const clothedEroticVars = shuffle(clothedEroticPool);
-    const playfulTouchVars = shuffle([5, 6, 7, 8, 9]);
+    const playfulTouchVars = shuffle([7, 8, 9, 10, 11]);
     const touchVars = [clothedEroticVars[0], clothedEroticVars[1], playfulTouchVars[0], clothedEroticVars[2]];
     // Skip `s3_kiss_wall` (variant 1) if `wall_makeout` chain already matched!
-    const kissVars = shuffle(s3ChainTemplates.has('wall_makeout') ? [0, 2, 3, 4] : [0, 1, 2, 3, 4]);
+    const kissVars = shuffle(s3ChainTemplates.has('wall_makeout') ? [0, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5]);
     const touchBlock = [];
     const kissBlock = [];
     const needUnderwear = matches.willingTo1.filter((p) => (state.clothing[p.id] ?? 3) > 1);
@@ -1508,8 +1491,11 @@ export function buildStageQueue(state, stage, { unseenOnly = false } = {}) {
         })
       );
     }
-    appendWishCards(state, 3, tail, riskPool, { maxCount: 2, pairCounts });
+    const wishKeys3 = appendWishCards(state, 3, tail, riskPool, { maxCount: 2, pairCounts });
     appendChainCards(state, 3, tail);
+    const s3KinkPairs = matches.touch.length ? matches.touch : openCrossPairs;
+    const s3Kinks = buildKinkCards(3, players, activeKinks, s3KinkPairs, getPartner, state.seenCardIds, wishKeys3, state.kinks);
+    tail.push(...shuffle(s3Kinks).slice(0, 2));
 
     // Reserve slots for trailing partial_undress + bed_prep so Stage 3 stays crisp (<= 12 cards!)
     const trailingSlots = (needUnderwear.length > 0 && !state.unlockedAnchors.includes('partial_undress') ? 1 : 0)
@@ -1534,8 +1520,8 @@ export function buildStageQueue(state, stage, { unseenOnly = false } = {}) {
   }
 
   if (stage === 4) {
-    const handVars = pickVariants(6);
-    const upperVars = pickVariants(2);
+    const handVars = pickVariants(8);
+    const upperVars = pickVariants(5);
     const keepLingerie = Boolean(activeKinks.lingerie || matchedWishesNow.has('w4_keep_lingerie'));
     const needsHandsAnchor = matches.upperBody.length > 0 || matches.intimateHands.length > 0;
     if (needsHandsAnchor) {
@@ -1587,13 +1573,15 @@ export function buildStageQueue(state, stage, { unseenOnly = false } = {}) {
 
     // STEP 3 in Stage 4: Bare-skin scenes + Genuine 4-way + Kinks + Chains
     const middle = [];
-    const upperCap = matches.intimateHands.length > 0 ? 1 : 2;
-    for (let idx = 0; idx < Math.min(upperCap, matches.upperBody.length); idx++) {
+    const upperCap = Math.min(2, matches.upperBody.length);
+    for (let idx = 0; idx < upperCap; idx++) {
       const picked = pickFairestPair(matches.upperBody, pairCounts);
       const [first, second] = orderForFairFocus(state, picked[0], picked[1]);
-      const pA = getPartner(players, first.id);
-      const pB = getPartner(players, second.id);
-      const card = buildStage4UpperBodyScene(first, second, pA, pB, upperVars[idx], getSideOptsForPair(state, 4, pA, pB));
+      // When one player is female and a breast-focus variant (idx >= 2) is picked, favor exploring her breasts!
+      const ordered = (upperVars[idx] >= 2 && first.pronoun === 'f' && second.pronoun !== 'f') ? [second, first] : [first, second];
+      const pA = getPartner(players, ordered[0].id);
+      const pB = getPartner(players, ordered[1].id);
+      const card = buildStage4UpperBodyScene(ordered[0], ordered[1], pA, pB, upperVars[idx], getSideOptsForPair(state, 4, pA, pB));
       card.matchMeta = { stage: 4, key: 'upperBody', pair: [picked[0].id, picked[1].id] };
       middle.push(card);
     }
@@ -1634,8 +1622,7 @@ export function buildStageQueue(state, stage, { unseenOnly = false } = {}) {
     appendChainCards(state, 4, middle);
     const sortedActivePairs = [...activePairs].sort((p1, p2) => (pairCounts[pairKey(p1[0], p1[1])] || 0) - (pairCounts[pairKey(p2[0], p2[1])] || 0));
     const kinkCards = buildKinkCards(4, players, activeKinks, sortedActivePairs, getPartner, state.seenCardIds, wishKeys, state.kinks);
-    const kinkCap = wishKeys.size >= 1 ? 1 : 2;
-    middle.push(...shuffle(kinkCards).slice(0, kinkCap));
+    middle.push(...shuffle(kinkCards).slice(0, 2));
     // Keep Stage 4 punchy (never bloat past 12 cards even when underwear + strip + 4-way + kinks all fire)
     const maxMiddle = Math.max(4, 12 - queue.length);
     queue.push(...compactShuffle(middle, maxMiddle));
@@ -1650,7 +1637,7 @@ export function buildStageQueue(state, stage, { unseenOnly = false } = {}) {
 
   if (stage === 5) {
     const oralVars = pickVariants(6);
-    const mixVars = pickVariants(6);
+    const mixVars = pickVariants(8);
     pushCatchupUndressIfNeeded(state, 5, 0, queue);
     pushAnchorIfNeeded(state, queue, 'oral');
 
