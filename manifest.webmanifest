@@ -1,0 +1,10 @@
+{
+  "name": "Funkenflug",
+  "short_name": "Funkenflug",
+  "description": "Verspielter Pass-and-Play-Begleiter für Paare – vom Eisbrecher über Vorlieben bis zur einvernehmlichen Annäherung.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#12101B",
+  "theme_color": "#12101B",
+  "lang": "de"
+}
