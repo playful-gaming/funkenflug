@@ -508,20 +508,73 @@ button:disabled {
   padding-top: 4px;
 }
 
-.player-monogram {
-  width: 78px;
-  height: 78px;
-  border-radius: 50%;
-  border: 1.5px solid var(--orb-color, var(--ink));
-  background: rgba(246, 237, 228, 0.03);
-  color: var(--orb-color, var(--ink));
+.shield-rule {
+  width: 40px;
+  height: 2.5px;
+  border-radius: 999px;
+  opacity: 0.9;
+}
+
+.shield-name {
+  font-family: var(--font-serif);
+  font-size: 2.75rem;
+  line-height: 1.05;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+/* Interactive 3-Step Tutorial */
+.tutorial-ladder {
+  width: 100%;
+  max-width: 310px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--surface-soft);
+  text-align: left;
+}
+
+.ladder-row {
   display: flex;
   align-items: center;
-  justify-content: center;
-  font-family: var(--font-serif);
-  font-size: 2.25rem;
+  gap: 10px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.ladder-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ladder-row strong {
+  color: var(--text);
   font-weight: 600;
-  box-shadow: 0 0 36px rgba(226, 180, 134, 0.1);
+}
+
+.tutorial-spark-card {
+  width: 100%;
+  max-width: 320px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #22171a 0%, #160f13 100%);
+  border: 1px solid rgba(226, 180, 134, 0.36);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.tutorial-feedback {
+  font-size: 0.84rem;
+  color: var(--ink);
+  min-height: 20px;
+  text-align: center;
 }
 
 /* Action Bar — consistently anchored in lower thumb zone */
