@@ -4,6 +4,9 @@ import {
   setBaseContact,
   setBaseKinks,
   markBaseCheckinComplete,
+  markKinksAsked,
+  enrichStage2AfterKinks,
+  smartMixQueue,
   saveStageCheckin,
   evaluateStageCheckin,
   computeStageMatches,
@@ -534,7 +537,7 @@ function makeDemoState() {
   assert(menFinals.length === 2, 'Both men get climax cards');
   const t1 = menFinals[0].paragraphs.join(' ');
   const t2 = menFinals[1].paragraphs.join(' ');
-  assert(t1.includes('Vierfüßlerstand') !== t2.includes('Vierfüßlerstand'), 'Two men with w7_bare get varied climax positions');
+  assert(t1.includes('auf den Rücken') !== t2.includes('auf den Rücken') && t1.includes('dahinter') !== t2.includes('dahinter'), 'Two men with w7_bare get varied climax positions');
   assert(!t1.includes('kurzem Nicken') && !t2.includes('kurzem Nicken'), 'w7_bare + w7_command_cum avoids duplicate permission wording');
 }
 
@@ -823,18 +826,79 @@ function makeDemoState() {
   assert(!/Geheimwunsch|Match/i.test(sampleWish.badge), `Wish card hides secret wish badge (got "${sampleWish.badge}")`);
   assert(!/bewusst anlassen/i.test(sampleWish.lead), 'Lingerie wish card no longer uses lame "bewusst anlassen" wording');
 
-  // 3) Early Base Kinks activate Stage 2 & Stage 3 Kink cards + dedicated lingerie Kink scenes!
+  // 3) Mid-Stage-2 Kink pause + early Kink cards + dedicated lingerie Kink scenes!
   const sKinkBase = makeDemoState();
   for (const p of sKinkBase.players) {
-    setBaseKinks(sKinkBase, p.id, { bdsm: true, spank: true, lingerie: true, voyeur: true });
+    setBaseKinks(sKinkBase, p.id, { bdsm: true, spank: true, lingerie: true, voyeur: true, cuckold: true });
   }
   markBaseCheckinComplete(sKinkBase);
-  assert(sKinkBase.kinksAsked === true, 'markBaseCheckinComplete sets kinksAsked right after opening check-in');
+  assert(sKinkBase.kinksAsked === false, 'Base check-in keeps kinksAsked=false so mid-Stage-2 pause triggers');
+  for (const p of sKinkBase.players) saveStageCheckin(sKinkBase, 2, p.id, { ready: true, self: { flirtBets: true, moveCouch: true } });
+  evaluateStageCheckin(sKinkBase, 2);
+  const pauseIdx = sKinkBase.queue.findIndex((c) => c.id === 's2_kink_pause');
+  assert(pauseIdx >= 2 && pauseIdx <= 5, `Stage 2 inserts Kinks pause card near midpoint (got index ${pauseIdx})`);
+  markKinksAsked(sKinkBase);
+  assert(sKinkBase.kinksAsked === true, 'markKinksAsked flips kinksAsked to true after the mid-Stage-2 pause');
+  enrichStage2AfterKinks(sKinkBase);
+  assert(sKinkBase.queue.some((c) => c.id.startsWith('kink_')), 'enrichStage2AfterKinks injects Stage 2 Kink cards into remaining half');
+
   const k2 = buildKinkCards(2, sKinkBase.players, computeActiveKinks(sKinkBase), [[sKinkBase.players[0], sKinkBase.players[3]]], getP, [], new Set(), sKinkBase.kinks);
   const k3 = buildKinkCards(3, sKinkBase.players, computeActiveKinks(sKinkBase), [[sKinkBase.players[0], sKinkBase.players[3]]], getP, [], new Set(), sKinkBase.kinks);
   const k4 = buildKinkCards(4, sKinkBase.players, computeActiveKinks(sKinkBase), [[sKinkBase.players[0], sKinkBase.players[3]]], getP, [], new Set(), sKinkBase.kinks);
-  assert(k2.length >= 3 && k3.length >= 3, `Base kinks generate early Kink cards in S2 (${k2.length}) & S3 (${k3.length})`);
+  assert(k2.length >= 3 && k3.length >= 4, `Kinks generate early cards in S2 (${k2.length}) & S3 (${k3.length})`);
   assert(k4.some((c) => c.id.startsWith('kink_lingerie_s4_')), 'Dedicated lingerie Kink card fires in Stage 4');
+
+  // 4) Cuckold/Hotwife strictly picks opposite-sex cross pair when mixed-gender pairs exist!
+  const allCross = [
+    [sKinkBase.players[0], sKinkBase.players[2]], // F+F
+    [sKinkBase.players[1], sKinkBase.players[3]], // M+M
+    [sKinkBase.players[0], sKinkBase.players[3]], // F+M
+    [sKinkBase.players[1], sKinkBase.players[2]], // M+F
+  ];
+  for (const st of [2, 3, 4, 5, 6]) {
+    for (let trial = 0; trial < 8; trial++) {
+      const kCards = buildKinkCards(st, sKinkBase.players, { cuckold: true }, allCross, getP, [], new Set(), sKinkBase.kinks);
+      const ck = kCards.find((c) => c.id.startsWith('kink_cuck_'));
+      assert(Boolean(ck), `Stage ${st} builds a Cuckold/Hotwife card`);
+      const parts = ck.id.split('_');
+      const pA = sKinkBase.players.find((x) => x.id === parts[parts.length - 2]);
+      const pB = sKinkBase.players.find((x) => x.id === parts[parts.length - 1]);
+      assert(pA && pB && pA.pronoun !== pB.pronoun, `Stage ${st} Cuckold pair (${pA?.name}/${pB?.name}) is strictly opposite-sex`);
+    }
+  }
+
+  // 5) Stage 5 secret chains have zero broken "?. " punctuation & Stage 7 has zero "bzw." / AI-speak!
+  const s5ChainCheck = makeDemoState();
+  for (let i = 0; i < 12; i++) {
+    const d5 = buildSwipeDeckForPlayer(s5ChainCheck, 5, s5ChainCheck.players[0], [], prepareWishOffersForStage(s5ChainCheck, 5), ['p2', 'p3', 'p4']);
+    for (const c of d5) {
+      assert(!c.question.includes('?.') && !c.question.includes('? mit '), `Stage 5 swipe card has clean grammar: "${c.question}"`);
+    }
+  }
+  const s7Man = buildStage7PlayerClimaxCard(sKinkBase.players[1], sKinkBase.players[2], sKinkBase.players[0], sKinkBase.players[3], { allowCross: true, watched: true, bare: true, cumPlay: true, variantIndex: 1 });
+  const s7Woman = buildStage7PlayerClimaxCard(sKinkBase.players[0], sKinkBase.players[3], sKinkBase.players[1], sKinkBase.players[2], { allowCross: true, watched: true, variantIndex: 1 });
+  assert(!/bzw\.|Bleib konstant/i.test(s7Man.paragraphs.join(' ')), 'Stage 7 man climax avoids bureaucratic/AI wording');
+  assert(/Klitoris|ohne Eile/i.test(s7Woman.paragraphs.join(' ')), 'Stage 7 woman climax supports clitoral focus & zero pressure');
+
+  // 6) smartMixQueue avoids back-to-back identical leadPlayerId or identical pair when alternatives exist!
+  const mixInput = [
+    { id: 'a1', type: 'action', badge: 'A', leadPlayerId: 'p1', matchMeta: { pair: ['p1', 'p4'] } },
+    { id: 'a2', type: 'action', badge: 'A', leadPlayerId: 'p1', matchMeta: { pair: ['p1', 'p4'] } },
+    { id: 'b1', type: 'icebreaker', badge: 'B', leadPlayerId: 'p2', matchMeta: { pair: ['p2', 'p3'] } },
+    { id: 'b2', type: 'guess', badge: 'C', leadPlayerId: 'p3', matchMeta: { pair: ['p2', 'p3'] } },
+    { id: 'c1', type: 'risk', badge: 'D', leadPlayerId: 'p4', matchMeta: { pair: ['p1', 'p3'] } },
+  ];
+  const mixed = smartMixQueue(mixInput);
+  assert(mixed.length === 5, 'smartMixQueue preserves all cards');
+  const hasAdjSameLead = mixed.some((c, i) => i > 0 && c.leadPlayerId === mixed[i - 1].leadPlayerId);
+  assert(!hasAdjSameLead, 'smartMixQueue prevents back-to-back same lead player');
+
+  // 7) Expanded pools (+more scenes in Stages 3, 4, 5, 6):
+  assert(new Set(Array.from({ length: 14 }, (_, i) => buildStage3TouchScene(p1, p4, p2, p3, i).title)).size === 14, 'Stage 3 touch pool has 14 distinct scenes');
+  assert(new Set(Array.from({ length: 8 }, (_, i) => buildStage3KissScene(p1, p4, p2, p3, i).title)).size === 8, 'Stage 3 kiss pool has 8 distinct scenes');
+  assert(new Set(Array.from({ length: 10 }, (_, i) => buildStage4HandsScene(p1, p4, p2, p3, i).title)).size === 10, 'Stage 4 hands pool has 10 distinct scenes');
+  assert(new Set(Array.from({ length: 8 }, (_, i) => buildStage5OralScene(p1, p4, p2, p3, i).title)).size === 8, 'Stage 5 oral pool has 8 distinct scenes');
+  assert(new Set(Array.from({ length: 8 }, (_, i) => buildStage6SexScene(p1, p4, p2, p3, i).title)).size === 8, 'Stage 6 MF sex pool has 8 distinct scenes');
 
   // 4) Expanded pools (+20%): Stage 1 >= 36, Stage 2 >= 24 (incl. 5-Minuten naughty question), dedicated breast scenes!
   const s1Expanded = buildStage1Cards(sPol.players, 0, { reunion: false });
