@@ -9,6 +9,7 @@ import {
   wantReceiveOralPrompt,
   buildStage1Cards,
   buildStage2Cards,
+  buildStage2KinkPauseCard,
   buildStage2CouchMoveCard,
   buildBedPrepCard,
   buildCatchupUndressCard,
@@ -162,8 +163,37 @@ export function setBaseKinks(state, playerId, kinksMap) {
   state.kinks[playerId] = { ...(state.kinks[playerId] || {}), ...kinksMap };
 }
 
-export function markBaseCheckinComplete(state) {
+export function markKinksAsked(state) {
   state.kinksAsked = true;
+}
+
+export function markBaseCheckinComplete(state) {
+  // Base check-in now stays ultra-fast (contact openness only); Kinks are asked once halfway through Stage 2!
+  return state;
+}
+
+// Enriches the remaining second half of Stage 2 immediately after the mid-Stage-2 Kinks pause
+export function enrichStage2AfterKinks(state) {
+  if (!state || state.stage !== 2) return;
+  const openCrossPairs = getOpenCrossPairs(state);
+  const activeKinks = computeActiveKinks(state);
+  const matchedWishesNow = new Set(computeMatchedWishes(state, 2).map((w) => w.key));
+  const kinkCards = buildKinkCards(2, state.players, activeKinks, openCrossPairs, getPartner, state.seenCardIds, matchedWishesNow, state.kinks);
+  if (kinkCards.length === 0) return;
+
+  const existingIds = new Set(state.queue.map((c) => c.id));
+  const freshKinks = shuffle(kinkCards).filter((c) => !existingIds.has(c.id)).slice(0, 2);
+  if (freshKinks.length === 0) return;
+
+  // Insert right after the current card (before s2_move_couch if present) while keeping queue <= 12
+  const insertAt = Math.min(state.cardIndex + 1, state.queue.length);
+  const before = state.queue.slice(0, insertAt);
+  const after = state.queue.slice(insertAt);
+  const couchIdx = after.findIndex((c) => c.id === 's2_move_couch');
+  const couchCard = couchIdx >= 0 ? after.splice(couchIdx, 1)[0] : null;
+  const combinedAfter = smartMixQueue([...freshKinks, ...after]);
+  const room = Math.max(1, 12 - before.length - (couchCard ? 1 : 0));
+  state.queue = dedupeRound([...before, ...combinedAfter.slice(0, room), ...(couchCard ? [couchCard] : [])]);
 }
 
 export function setAllClothingLevel(state, level) {
@@ -738,11 +768,11 @@ export function buildSwipeDeckForPlayer(
             { playerId: player.id, key: 'oralReceive' },
             { playerId: targetCross.id, key: 'oralGive' },
           ],
-          question: `${wantReceiveOralPrompt(player, targetCross)}. ${otherSameCouple.name} schaut nah zu und sagt an.`,
+          question: `${targetCross.name} verwöhnt dich oral, während ${otherSameCouple.name} nah zuschaut und das Tempo ansagt.`,
           followups: {
             [targetCross.id]: {
               art: 'lips_collarbone',
-              question: `${pr(player).imagineGiveOral} mit Publikum direkt daneben.`,
+              question: `${player.name} oral verwöhnen – mit ${otherSameCouple.name} direkt daneben als Regie.`,
             },
             [otherSameCouple.id]: {
               art: 'eye_gaze',
@@ -790,11 +820,11 @@ export function buildSwipeDeckForPlayer(
             { playerId: player.id, key: 'oralReceive' },
             { playerId: targetCross.id, key: 'oralGive' },
           ],
-          question: `${wantReceiveOralPrompt(player, targetCross)}. ${otherSameCouple.name} küsst ${targetCross.name} dabei von hinten.`,
+          question: `${targetCross.name} verwöhnt dich oral, während ${otherSameCouple.name} ${targetCross.name} dabei von hinten küsst.`,
           followups: {
             [targetCross.id]: {
               art: 'throne_recline',
-              question: `${pr(player).imagineGiveOral}, während ${otherSameCouple.name} mich von hinten küsst.`,
+              question: `${player.name} oral verwöhnen, während ${otherSameCouple.name} mich von hinten am Nacken küsst.`,
             },
             [otherSameCouple.id]: {
               art: 'hands_tracing_waist',
@@ -1182,12 +1212,53 @@ export function dedupeRound(cards) {
   return out;
 }
 
+// Smart interleaving shuffle: avoids back-to-back identical mechanics, badges, lead players, or pairs!
+export function smartMixQueue(cards) {
+  if (!cards || cards.length <= 2) return shuffle(cards || []);
+  const pool = shuffle(cards);
+  const out = [pool.shift()];
+
+  const cardPairKey = (c) => {
+    if (c?.matchMeta?.pair) return [...c.matchMeta.pair].sort().join('_');
+    if (c?.matchMeta?.giver && c?.matchMeta?.receiver) return [c.matchMeta.giver, c.matchMeta.receiver].sort().join('_');
+    return null;
+  };
+  const cardKindKey = (c) => (c?.isPlayful ? 'playful' : c?.type || 'action');
+
+  while (pool.length > 0) {
+    const prev = out[out.length - 1];
+    const prevPair = cardPairKey(prev);
+    const prevKind = cardKindKey(prev);
+    const prevLead = prev?.leadPlayerId || null;
+    const prevBadge = prev?.badge || null;
+
+    let bestIdx = 0;
+    let bestPenalty = Infinity;
+    for (let i = 0; i < pool.length; i++) {
+      const cand = pool[i];
+      let penalty = 0;
+      const cPair = cardPairKey(cand);
+      if (prevPair && cPair && prevPair === cPair) penalty += 5;
+      if (prevLead && cand.leadPlayerId && prevLead === cand.leadPlayerId) penalty += 4;
+      if (prevKind === cardKindKey(cand)) penalty += 3;
+      if (prevBadge && cand.badge && prevBadge === cand.badge) penalty += 2;
+      if (penalty < bestPenalty) {
+        bestPenalty = penalty;
+        bestIdx = i;
+        if (penalty === 0) break;
+      }
+    }
+    out.push(pool.splice(bestIdx, 1)[0]);
+  }
+  return out;
+}
+
 function preferUnseen(state, cards, batchLimit = 0, doShuffle = false) {
   const deduped = dedupeRound(cards);
   const seen = new Set(state.seenCardIds || []);
   const unseen = deduped.filter((c) => !seen.has(c.id));
   const pool = unseen.length > 0 ? unseen : deduped;
-  const ordered = doShuffle ? shuffle(pool) : pool;
+  const ordered = doShuffle ? smartMixQueue(pool) : pool;
   return batchLimit > 0 ? ordered.slice(0, batchLimit) : ordered;
 }
 
@@ -1216,7 +1287,7 @@ function pickPlayfulMix(state, allCards, total = 6, minPlayful = 3, guaranteedId
   }
   const leftover = shuffle([...rest, ...playful.slice(needPlayful)]).filter((c) => !usedIds.has(c.id));
   chosen.push(...leftover.slice(0, Math.max(0, total - chosen.length)));
-  return shuffle(chosen);
+  return smartMixQueue(chosen);
 }
 
 // Compute consent-safe flags for the 2 watching partners (pA & pB) in a cross-couple scene!
@@ -1254,24 +1325,46 @@ function appendWishCards(state, stage, queue, matchedPairs, { maxCount = 3, wish
     const def = w.def || {};
     const voterIds = new Set(w.voters.map((v) => v.id));
 
-    // Guard full-swap wishes: MUST use an exact disjoint swap pair where BOTH (a,b) and (pA,pB) matched!
+    // Guard full-swap wishes & strict voter-matched pairing (NEVER force a non-voter into a pair wish!)
     let pair = null;
     if (w.key === 'w6_live_swap') {
       pair = findDisjointSwapPair(state.players, matchedPairs);
+      if (!pair) continue;
+    } else if (w.key === 'w5_cuck_cheer') {
+      // Cuckold/Hotwife wishes use opposite-sex cross pairs whenever available
+      const mfVoters = matchedPairs.filter(([a, b]) =>
+        voterIds.has(a.id) && voterIds.has(b.id) && a.pronoun !== b.pronoun && a.pronoun !== 'n' && b.pronoun !== 'n'
+      );
+      const mfAny = matchedPairs.filter(([a, b]) => a.pronoun !== b.pronoun && a.pronoun !== 'n' && b.pronoun !== 'n');
+      pair = pickFairestPair(mfVoters.length ? mfVoters : (mfAny.length ? mfAny : matchedPairs), pairCounts);
       if (!pair) continue;
     } else if (matchedPairs.length > 0) {
       const voterPairs = matchedPairs.filter(([a, b]) => voterIds.has(a.id) && voterIds.has(b.id));
       if (voterPairs.length > 0) {
         pair = pickFairestPair(voterPairs, pairCounts);
-      } else if (def.sensitive) {
-        // NEVER assign sensitive wishes (Anal, Spanking, Choking, Restraints, Hair-grip) to non-voters!
-        continue;
+      } else if (def.sensitive || def.needsPair) {
+        // Check if an own couple both voted for this wish (safe fallback for own-couple play!), else skip!
+        const ownCoupleVoters = w.voters.length === 2 && w.voters[0].coupleId === w.voters[1].coupleId
+          ? [w.voters[0], w.voters[1]]
+          : null;
+        if (ownCoupleVoters && !def.sensitive) {
+          pair = ownCoupleVoters;
+        } else {
+          continue;
+        }
       } else {
         const partialVoterPairs = matchedPairs.filter(([a, b]) => voterIds.has(a.id) || voterIds.has(b.id));
         pair = pickFairestPair(partialVoterPairs.length > 0 ? partialVoterPairs : matchedPairs, pairCounts);
       }
     } else if (def.needsPair || def.sensitive) {
-      continue;
+      const ownCoupleVoters = w.voters.length === 2 && w.voters[0].coupleId === w.voters[1].coupleId && !def.sensitive
+        ? [w.voters[0], w.voters[1]]
+        : null;
+      if (ownCoupleVoters) {
+        pair = ownCoupleVoters;
+      } else {
+        continue;
+      }
     }
 
     const card = buildWishCard(stage, w.key, state.players, pair, getPartner, wishOpts);
@@ -1284,7 +1377,7 @@ function appendWishCards(state, stage, queue, matchedPairs, { maxCount = 3, wish
 }
 
 function compactShuffle(cards, maxLen) {
-  if (cards.length <= maxLen) return shuffle(cards);
+  if (cards.length <= maxLen) return smartMixQueue(cards);
   // Strict priority so matched Chains NEVER get dropped in S3 and Kinks NEVER get starved in S6!
   const tier1Chains = cards.filter((c) => c.id.startsWith('chain_'));
   const tier2Bare = cards.filter((c) => c.id.startsWith('bare_'));
@@ -1302,7 +1395,7 @@ function compactShuffle(cards, maxLen) {
     }
   }
   const rest = shuffle(cards.filter((c) => !keptIds.has(c.id)));
-  return shuffle([...kept, ...rest.slice(0, Math.max(0, maxLen - kept.length))]);
+  return smartMixQueue([...kept, ...rest.slice(0, Math.max(0, maxLen - kept.length))]);
 }
 
 function appendChainCards(state, stage, targetArr) {
@@ -1343,7 +1436,7 @@ export function buildStageQueue(state, stage, { unseenOnly = false } = {}) {
   const pairCounts = {};
 
   if (stage === 1) {
-    return pickPlayfulMix(state, buildStage1Cards(players, state.seedBase, { reunion: Boolean(state.reunion) }), 7, 3);
+    return pickPlayfulMix(state, buildStage1Cards(players, state.seedBase, { reunion: Boolean(state.reunion) }), 8, 3);
   }
 
   const matches = computeStageMatches(state, stage);
@@ -1366,13 +1459,25 @@ export function buildStageQueue(state, stage, { unseenOnly = false } = {}) {
     }
     // Guarantee `s2_comfy_undress` in Stage 2 whenever players consented to loosen up!
     const guaranteed = matches.willingTo2.some((p) => (state.clothing[p.id] ?? 3) >= 3) ? ['s2_comfy_undress'] : [];
-    const batch = pickPlayfulMix(state, all, 7, 3, guaranteed);
-    const s2Kinks = buildKinkCards(2, players, activeKinks, openCrossPairs, getPartner, state.seenCardIds, matchedWishesNow, state.kinks);
-    batch.push(...shuffle(s2Kinks).slice(0, 1));
+    const batch = pickPlayfulMix(state, all, 8, 3, guaranteed);
+    if (state.kinksAsked) {
+      const s2Kinks = buildKinkCards(2, players, activeKinks, openCrossPairs, getPartner, state.seenCardIds, matchedWishesNow, state.kinks);
+      batch.push(...shuffle(s2Kinks).slice(0, 1));
+    }
     appendWishCards(state, 2, batch, openCrossPairs, { maxCount: 2, pairCounts });
     appendChainCards(state, 2, batch);
-    const capped = compactShuffle(batch, allowCouchMove && !state.seenCardIds.includes('s2_move_couch') ? 11 : 12);
-    if (allowCouchMove && !state.seenCardIds.includes('s2_move_couch')) {
+
+    const needsKinkPause = !state.kinksAsked && !state.seenCardIds.includes('s2_kink_pause');
+    const hasCouch = allowCouchMove && !state.seenCardIds.includes('s2_move_couch');
+    const maxPlayCards = 12 - (needsKinkPause ? 1 : 0) - (hasCouch ? 1 : 0);
+    const capped = compactShuffle(batch, maxPlayCards);
+
+    // Insert the one-time Kinks/Preferences short pause right halfway through Stage 2!
+    if (needsKinkPause) {
+      const mid = Math.min(4, Math.max(2, Math.floor(capped.length / 2)));
+      capped.splice(mid, 0, buildStage2KinkPauseCard());
+    }
+    if (hasCouch) {
       capped.push(buildStage2CouchMoveCard(players, openCrossPairs));
     }
     return dedupeRound(capped);
@@ -1382,13 +1487,13 @@ export function buildStageQueue(state, stage, { unseenOnly = false } = {}) {
 
   if (stage === 3) {
     const s3ChainTemplates = new Set((state.matchedChains?.[3] || []).map((ch) => ch.template));
-    // Rich clothed make-out ramp: 7 heavy clothed petting & breast-tease variants (0..6) + 5 playful touch variants (7..11)
-    const clothedEroticPool = s3ChainTemplates.has('crotch_over') ? [1, 2, 3, 4, 5, 6] : [0, 1, 2, 3, 4, 5, 6];
+    // Rich clothed make-out ramp: 9 heavy clothed petting & breast-tease variants (0..8) + 5 playful touch variants (9..13)
+    const clothedEroticPool = s3ChainTemplates.has('crotch_over') ? [1, 2, 3, 4, 5, 6, 7, 8] : [0, 1, 2, 3, 4, 5, 6, 7, 8];
     const clothedEroticVars = shuffle(clothedEroticPool);
-    const playfulTouchVars = shuffle([7, 8, 9, 10, 11]);
+    const playfulTouchVars = shuffle([9, 10, 11, 12, 13]);
     const touchVars = [clothedEroticVars[0], clothedEroticVars[1], playfulTouchVars[0], clothedEroticVars[2]];
     // Skip `s3_kiss_wall` (variant 1) if `wall_makeout` chain already matched!
-    const kissVars = shuffle(s3ChainTemplates.has('wall_makeout') ? [0, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5]);
+    const kissVars = shuffle(s3ChainTemplates.has('wall_makeout') ? [0, 2, 3, 4, 5, 6, 7] : [0, 1, 2, 3, 4, 5, 6, 7]);
     const touchBlock = [];
     const kissBlock = [];
     const needUnderwear = matches.willingTo1.filter((p) => (state.clothing[p.id] ?? 3) > 1);
@@ -1520,7 +1625,7 @@ export function buildStageQueue(state, stage, { unseenOnly = false } = {}) {
   }
 
   if (stage === 4) {
-    const handVars = pickVariants(8);
+    const handVars = pickVariants(10);
     const upperVars = pickVariants(5);
     const keepLingerie = Boolean(activeKinks.lingerie || matchedWishesNow.has('w4_keep_lingerie'));
     const needsHandsAnchor = matches.upperBody.length > 0 || matches.intimateHands.length > 0;
@@ -1636,7 +1741,7 @@ export function buildStageQueue(state, stage, { unseenOnly = false } = {}) {
   }
 
   if (stage === 5) {
-    const oralVars = pickVariants(6);
+    const oralVars = pickVariants(8);
     const mixVars = pickVariants(8);
     pushCatchupUndressIfNeeded(state, 5, 0, queue);
     pushAnchorIfNeeded(state, queue, 'oral');
@@ -1745,7 +1850,7 @@ export function buildStageQueue(state, stage, { unseenOnly = false } = {}) {
   }
 
   if (stage === 6) {
-    const sexVars = pickVariants(6);
+    const sexVars = pickVariants(8);
     const bareVars = pickVariants(4);
     const bareActive = hasBareConsent(state, 6);
     pushCatchupUndressIfNeeded(state, 6, 0, queue);

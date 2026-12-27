@@ -9,6 +9,8 @@ import {
   setBaseContact,
   setBaseKinks,
   markBaseCheckinComplete,
+  markKinksAsked,
+  enrichStage2AfterKinks,
   setAllClothingLevel,
   saveStageCheckin,
   evaluateStageCheckin,
@@ -54,6 +56,7 @@ let menuOpen = false;
 let riskChoice = null;
 let mixingTimerId = null;
 let mixingCaption = 'Eure Kärtchen werden gemischt …';
+let mixingNextView = 'checkin_result';
 
 let timerState = { cardId: null, total: 0, remaining: 0, running: false, intervalId: null };
 let wakeLockSentinel = null;
@@ -223,14 +226,20 @@ function updateTimerDOM() {
   const ring = document.getElementById('timer-ring');
   const toggleBtn = document.getElementById('timer-toggle');
   const bar = document.getElementById('timer-bar');
+  const doneTag = document.getElementById('timer-done-tag');
   if (!readout || !ring) return;
+  const isDone = timerState.total > 0 && timerState.remaining === 0 && !timerState.running;
   readout.textContent = formatTime(timerState.remaining);
   const circumference = 2 * Math.PI * 14;
   const ratio = timerState.total > 0 ? timerState.remaining / timerState.total : 0;
   ring.style.strokeDashoffset = String(circumference * (1 - ratio));
-  if (bar) bar.classList.toggle('is-running', timerState.running);
+  if (bar) {
+    bar.classList.toggle('is-running', timerState.running);
+    bar.classList.toggle('is-done', isDone);
+  }
+  if (doneTag) doneTag.hidden = !isDone;
   if (toggleBtn) {
-    toggleBtn.textContent = timerState.running ? 'Pause' : timerState.remaining === 0 ? 'Nochmal' : 'Start';
+    toggleBtn.textContent = timerState.running ? 'Pause' : isDone ? 'Nochmal' : 'Start';
   }
 }
 
@@ -249,6 +258,20 @@ function startBaseCheckin() {
     playerOrder: [0, 1, 2, 3],
     stepIndex: 0,
     draft: null,
+  };
+  view = 'shield';
+  render();
+}
+
+function startKinksCheckin({ advancePauseCard = false } = {}) {
+  stopTimer();
+  menuOpen = false;
+  checkinFlow = {
+    kind: 'kinks',
+    playerOrder: [0, 1, 2, 3],
+    stepIndex: 0,
+    draft: null,
+    advancePauseCard,
   };
   view = 'shield';
   render();
@@ -286,12 +309,15 @@ function openCurrentCheckinPlayer() {
     for (const o of others) {
       contacts[o.id] = state.baseContact[player.id]?.[o.id] === 'no' ? 'no' : 'yes';
     }
+    checkinFlow.draft = { contacts };
+    view = 'base_checkin';
+  } else if (checkinFlow.kind === 'kinks') {
     const kinks = {};
     for (const k of KINKS) {
       kinks[k.key] = Boolean(state.kinks[player.id]?.[k.key]);
     }
-    checkinFlow.draft = { contacts, kinks };
-    view = 'base_checkin';
+    checkinFlow.draft = { kinks };
+    view = 'kinks_checkin';
   } else {
     const targetStage = checkinFlow.targetStage;
     const cfg = STAGE_CHECKIN_CONFIG[targetStage];
@@ -425,6 +451,7 @@ function submitCurrentCheckinPlayer() {
 
   if (checkinFlow.kind === 'base') {
     setBaseContact(state, player.id, checkinFlow.draft.contacts);
+  } else if (checkinFlow.kind === 'kinks') {
     setBaseKinks(state, player.id, checkinFlow.draft.kinks);
   } else {
     const payload = {
@@ -455,7 +482,21 @@ function submitCurrentCheckinPlayer() {
     checkinFlow = null;
     checkinOutcome = { advanced: true, stage: 1 };
     persist();
-    showMixingTransition('Euer Abend wird vorbereitet …', 850);
+    showMixingTransition('Euer Abend wird vorbereitet …', 850, 'checkin_result');
+    return;
+  }
+
+  if (checkinFlow.kind === 'kinks') {
+    const shouldAdvance = Boolean(checkinFlow.advancePauseCard);
+    markKinksAsked(state);
+    if (state.stage === 2) enrichStage2AfterKinks(state);
+    if (shouldAdvance && getCurrentCard(state)?.type === 'kink_pause') {
+      advanceCard(state, { completed: true });
+    }
+    checkinFlow = null;
+    persist();
+    const resumeTarget = getCurrentCard(state) ? 'play' : 'stage_end';
+    showMixingTransition('Eure Vorlieben werden geheim eingemischt …', 950, resumeTarget);
     return;
   }
 
@@ -464,18 +505,19 @@ function submitCurrentCheckinPlayer() {
   checkinOutcome = evaluateStageCheckin(state, targetStage);
   checkinFlow = null;
   persist();
-  showMixingTransition('Eure Kärtchen werden gemischt …', 1100);
+  showMixingTransition('Eure Kärtchen werden gemischt …', 1100, 'checkin_result');
 }
 
-function showMixingTransition(caption, durationMs = 1050) {
+function showMixingTransition(caption, durationMs = 1050, nextView = 'checkin_result') {
   if (mixingTimerId) clearTimeout(mixingTimerId);
   mixingCaption = caption;
+  mixingNextView = nextView;
   view = 'mixing';
   render();
   mixingTimerId = setTimeout(() => {
     mixingTimerId = null;
     if (view === 'mixing') {
-      view = 'checkin_result';
+      view = mixingNextView;
       render();
     }
   }, durationMs);
@@ -527,14 +569,26 @@ function renderWelcome() {
   `;
 }
 
+function getCardModeCue(card) {
+  if (!card) return '';
+  if (card.type === 'kink_pause') return 'Handy reihum · Geheim';
+  if (card.isPartnerAnchor) return 'Im eigenen Paar · beide gleichzeitig';
+  if (card.type === 'risk') return 'Entscheidung';
+  if (card.type === 'free_flow') return 'Euer Tempo · ohne Handy';
+  if (card.type === 'guess' || (card.lead && /gleichzeitig|auf drei/i.test(card.lead))) return 'Alle vier · Gleichzeitig';
+  if (card.lead && /Reihum/i.test(card.lead)) return 'Alle vier · Reihum';
+  if ((card.paragraphs || []).length >= 3) return 'Beide Paare aktiv';
+  return '';
+}
+
 function renderTutorial() {
-  const dots = [0, 1, 2].map((i) => `<span class="swipe-dot ${i < tutorialStep ? 'done' : i === tutorialStep ? 'current' : 'pending'}"></span>`).join('');
+  const dots = [0, 1, 2, 3].map((i) => `<span class="swipe-dot ${i < tutorialStep ? 'done' : i === tutorialStep ? 'current' : 'pending'}"></span>`).join('');
 
   if (tutorialStep === 0) {
     return `
       <section class="flow-screen">
         <div class="row-between">
-          <span class="eyebrow">So läuft’s · 1 / 3</span>
+          <span class="eyebrow">Der Ablauf · 1 / 4</span>
           <button class="icon-btn" data-action="skip-tutorial">Überspringen</button>
         </div>
 
@@ -542,17 +596,34 @@ function renderTutorial() {
 
         <div class="flow-center">
           <div class="stack-xs" style="align-items:center;">
-            <h2 class="screen-title">Sieben Stufen,<br />ein Handy</h2>
+            <h2 class="screen-title">So spielt ihr<br />Funkenflug</h2>
             <p class="subtitle" style="max-width:310px;">
-              Das Handy liegt in der Mitte. Ihr steigert euch nur so weit, wie alle vier wirklich Lust haben.
+              Ein Handy für alle vier – die App führt euch Schritt für Schritt durch den Abend.
             </p>
           </div>
 
-          <div class="tutorial-ladder" aria-hidden="true">
-            <div class="ladder-row"><span class="ladder-dot" style="background:#dfb081"></span><span><strong>1 – 2</strong> Ankommen, Flirt &amp; freche Fragen</span></div>
-            <div class="ladder-row"><span class="ladder-dot" style="background:#dc777a"></span><span><strong>3 – 4</strong> Hautnah, Küsse &amp; Hände</span></div>
-            <div class="ladder-row"><span class="ladder-dot" style="background:#cb485c"></span><span><strong>5 – 6</strong> Atemlos, Oral &amp; echte 4er-Szenen</span></div>
-            <div class="ladder-row"><span class="ladder-dot" style="background:#e0655d"></span><span><strong>7</strong> Fallen lassen – euer Finale</span></div>
+          <div class="tutorial-flow">
+            <div class="tutorial-flow-item">
+              <span class="tutorial-step-num">1</span>
+              <div class="stack-xs">
+                <strong style="font-size:0.9rem;">Handy in die Mitte</strong>
+                <span class="micro">Eine Person liest die Karte laut vor – ihr spielt direkt zusammen.</span>
+              </div>
+            </div>
+            <div class="tutorial-flow-item">
+              <span class="tutorial-step-num">2</span>
+              <div class="stack-xs">
+                <strong style="font-size:0.9rem;">Zwischen den Stufen kurz geheim</strong>
+                <span class="micro">Das Handy wandert einmal reihum. Jede Person stimmt allein ab.</span>
+              </div>
+            </div>
+            <div class="tutorial-flow-item">
+              <span class="tutorial-step-num">3</span>
+              <div class="stack-xs">
+                <strong style="font-size:0.9rem;">Nur echte Matches spielen mit</strong>
+                <span class="micro">Niemand erfährt je ein Nein – es kommen nur Karten, die alle Beteiligten wollen.</span>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -565,9 +636,44 @@ function renderTutorial() {
 
   if (tutorialStep === 1) {
     return `
+      <section class="flow-screen">
+        <div class="row-between">
+          <span class="eyebrow">Sieben Stufen · 2 / 4</span>
+          <button class="icon-btn" data-action="skip-tutorial">Überspringen</button>
+        </div>
+
+        <div class="swipe-progress">${dots}</div>
+
+        <div class="flow-center">
+          <div class="stack-xs" style="align-items:center;">
+            <h2 class="screen-title">Euer Tempo,<br />kein Druck</h2>
+            <p class="subtitle" style="max-width:310px;">
+              Es startet entspannt und wird erst heißer, wenn alle vier einverstanden sind.
+            </p>
+          </div>
+
+          <div class="tutorial-ladder" aria-hidden="true">
+            <div class="ladder-row"><span class="ladder-dot" style="background:#dfb081"></span><span><strong>1 – 2</strong> Ankommen, Flirt &amp; freche Fragen</span></div>
+            <div class="ladder-row"><span class="ladder-dot" style="background:#dc777a"></span><span><strong>3 – 4</strong> Hautnah, Küsse &amp; Hände</span></div>
+            <div class="ladder-row"><span class="ladder-dot" style="background:#cb485c"></span><span><strong>5 – 6</strong> Atemlos, Oral &amp; echte 4er-Szenen</span></div>
+            <div class="ladder-row"><span class="ladder-dot" style="background:#e0655d"></span><span><strong>7</strong> Fallen lassen – euer Finale</span></div>
+          </div>
+
+          <p class="trust-note">${ICONS.lock} Bremst auch nur eine Person, bleibt ihr anonym noch etwas länger auf der aktuellen Stufe.</p>
+        </div>
+
+        <div class="action-bar">
+          <button class="btn btn-primary" data-action="tutorial-next">Weiter</button>
+        </div>
+      </section>
+    `;
+  }
+
+  if (tutorialStep === 2) {
+    return `
       <section class="swipe-screen">
         <div class="row-between">
-          <span class="eyebrow">Probier’s aus · 2 / 3</span>
+          <span class="eyebrow">Probier’s aus · 3 / 4</span>
           <button class="icon-btn" data-action="skip-tutorial">Überspringen</button>
         </div>
 
@@ -586,7 +692,7 @@ function renderTutorial() {
               ${renderCardArt('first_kiss_embrace')}
               <div class="swipe-lead-in">Kannst du dir gleich vorstellen …</div>
               <h2 class="swipe-question">… einen richtig guten Kuss zu probieren?</h2>
-              <p class="swipe-hint">Zieh die Karte nach links oder rechts – niemand erfährt je deine Antwort.</p>
+              <p class="swipe-hint">Zieh nach links oder rechts – niemand erfährt je deine Antwort.</p>
             </div>
           </div>
         </div>
@@ -609,7 +715,7 @@ function renderTutorial() {
   return `
     <section class="flow-screen">
       <div class="row-between">
-        <span class="eyebrow">Geheimfunken · 3 / 3</span>
+        <span class="eyebrow">Sicherheit &amp; Funken · 4 / 4</span>
         <button class="icon-btn" data-action="skip-tutorial">Überspringen</button>
       </div>
 
@@ -623,15 +729,22 @@ function renderTutorial() {
             <span class="eyebrow wild-label">Geheimfunke</span>
             <span class="eyebrow-muted">Nur vielleicht</span>
           </div>
-          <p style="font-family:var(--font-serif); font-size:1.32rem; line-height:1.2; color:var(--text);">
-            Manchmal blitzt ein Moment auf, der einen Tick heißer ist als die aktuelle Runde.
-          </p>
-          <p class="micro">
-            Er landet nur im Deck, wenn alle Beteiligten heimlich Ja sagen – und im Spiel verrät keine Karte, wer ihn ausgelöst hat.
+          <p style="font-size:0.9rem; color:var(--text); line-height:1.42;">
+            Manchmal blitzt ein Moment auf, der einen Tick heißer ist als die Runde – er kommt nur, wenn alle Beteiligten heimlich Ja sagen.
           </p>
         </div>
 
-        <p class="trust-note">${ICONS.lock} Gleich tragt ihr eure Namen ein und verratet geheim eure Vorlieben.</p>
+        <div class="tutorial-veto-card">
+          <div class="row-between">
+            <span class="eyebrow" style="color:#ebb0ba;">Partner-Tabu</span>
+            <span class="eyebrow-muted">Jederzeit</span>
+          </div>
+          <p style="font-size:0.88rem; color:var(--text-muted); line-height:1.42;">
+            Du kannst vor jeder Runde geheim sperren, was dein Partner mit dem anderen Paar auslassen soll.
+          </p>
+        </div>
+
+        <p class="trust-note">${ICONS.lock} Im Spiel verrät keine Karte, wer was gewählt hat.</p>
       </div>
 
       <div class="action-bar">
@@ -722,13 +835,18 @@ function renderStagePreview() {
 
 function renderShield() {
   const player = getCurrentCheckinPlayer();
-  const isBase = checkinFlow.kind === 'base';
-  const kicker = isBase
-    ? `Start-Kärtchen · ${checkinFlow.stepIndex + 1} / 4`
-    : `${STAGES[checkinFlow.targetStage - 1].title} · ${checkinFlow.stepIndex + 1} / 4`;
-  const note = isBase
-    ? 'Kurz geheim einstellen, wen du spüren magst und worauf du Lust hast.'
-    : `Tippe erst, wenn nur ${escapeHtml(player.name)} aufs Display schaut.`;
+  const kind = checkinFlow.kind;
+  const stepNum = checkinFlow.stepIndex + 1;
+  const kicker = kind === 'base'
+    ? `Start-Check · ${stepNum} von 4`
+    : kind === 'kinks'
+      ? `Kurze Pause · Vorlieben · ${stepNum} von 4`
+      : `Abstimmung Runde ${checkinFlow.targetStage} · ${stepNum} von 4`;
+  const note = kind === 'base'
+    ? 'Kurz geheim wählen, wer heute platonisch bleibt.'
+    : kind === 'kinks'
+      ? 'Verrate kurz allein, worauf du heute noch Lust hast.'
+      : `Geheime Kärtchen für „${STAGES[checkinFlow.targetStage - 1].title}“ – tippe erst, wenn nur ${escapeHtml(player.name)} schaut.`;
 
   return `
     <section class="flow-screen">
@@ -764,7 +882,7 @@ function renderBaseCheckin() {
     <section class="flow-screen">
       <div class="row-between">
         <span class="eyebrow" style="color:${player.color}">${escapeHtml(player.name)}</span>
-        <span class="eyebrow-muted">Schritt 1 / 2</span>
+        <span class="eyebrow-muted">${checkinFlow.stepIndex + 1} / 4</span>
       </div>
 
       <div class="stack-xs">
@@ -798,26 +916,26 @@ function renderBaseCheckin() {
       </div>
 
       <div class="action-bar">
-        <button class="btn btn-primary" data-action="base-next-kinks">Weiter zu deinen Vorlieben</button>
+        <button class="btn btn-primary" data-action="submit-checkin">Speichern &amp; weitergeben</button>
       </div>
     </section>
   `;
 }
 
-function renderBaseKinks() {
+function renderKinksCheckin() {
   const player = getCurrentCheckinPlayer();
   const { kinks } = checkinFlow.draft;
 
   return `
     <section class="flow-screen">
       <div class="row-between">
-        <span class="eyebrow" style="color:${player.color}">${escapeHtml(player.name)} · Schritt 2 / 2</span>
-        <button type="button" class="icon-btn" data-action="base-back-contact">${ICONS.back} Zurück</button>
+        <span class="eyebrow" style="color:${player.color}">${escapeHtml(player.name)}</span>
+        <span class="eyebrow-muted">${checkinFlow.stepIndex + 1} / 4</span>
       </div>
 
       <div class="stack-xs">
         <h2 class="screen-title">Worauf hast du heute Lust?</h2>
-        <p class="subtitle">Verrate geheim deine Vorlieben – nur was zusammenpasst, fließt unauffällig ins Spiel ein.</p>
+        <p class="subtitle">Verrate geheim deine Vorlieben – nur was zusammenpasst, fließt später unauffällig ins Spiel ein.</p>
       </div>
 
       <div class="play-stage">
@@ -891,7 +1009,7 @@ function renderStageCheckin() {
 
             <div class="row-between">
               <span class="eyebrow ${isWildcard ? 'wild-label' : ''}">${escapeHtml(card.badge || 'Frage')}</span>
-              ${isWildcard ? '<span class="eyebrow-muted">Nur vielleicht</span>' : ''}
+              <span class="eyebrow-muted">${phase === 'ready' ? 'Tempo-Check' : phase === 'imagine' ? 'Deine Grenze' : 'Nur vielleicht'}</span>
             </div>
 
             ${card.art ? renderCardArt(card.art) : ''}
@@ -900,6 +1018,7 @@ function renderStageCheckin() {
             <h2 class="swipe-question">${escapeHtml(card.question)}</h2>
             ${card.hint ? `<p class="swipe-hint">${escapeHtml(card.hint)}</p>` : ''}
 
+            ${phase === 'ready' ? '<div class="swipe-card-foot micro">„Noch hier“ bremst anonym für alle vier.</div>' : ''}
             ${isWildcard ? '<div class="swipe-card-foot micro">Ein Schritt heißer – kommt nur, wenn alle Beteiligten heimlich Ja sagen.</div>' : ''}
           </div>
         </div>
@@ -1054,7 +1173,7 @@ function renderCheckinResult() {
           ${renderCardArt(STAGE_ART[stage])}
           <span class="eyebrow">${stage === 1 ? 'Runde 1 von 7' : 'Alle vier sind bereit'}</span>
           <h2 class="hero-title" style="font-size:2.15rem;">${stageMeta.title}</h2>
-          <p class="subtitle" style="max-width:330px;">${stage === 1 ? stageMeta.intro : 'Eure Kärtchen wurden gemischt. Die erste Karte wartet.'}</p>
+          <p class="subtitle" style="max-width:330px;">${stage === 1 ? stageMeta.intro : 'Alle vier sind bereit. Eure nächste Runde steht.'}</p>
         </div>
         <div class="action-bar">
           <button class="btn btn-primary" data-action="enter-play">Los geht’s</button>
@@ -1117,6 +1236,8 @@ function renderPlay() {
   const dashOffset = circumference * (1 - ratio);
 
   const isDense = (activeParagraphs.length >= 3 && Boolean(card.durationSeconds)) || activeParagraphs.length >= 4;
+  const modeCue = getCardModeCue(card);
+  const timerDone = timerState.total > 0 && timerState.remaining === 0 && !timerState.running;
   const cardClasses = [
     'play-card',
     activeParagraphs.length >= 3 || card.type === 'risk' ? 'compact-art' : '',
@@ -1134,10 +1255,13 @@ function renderPlay() {
           <span class="eyebrow-muted">${state.cardIndex + 1} / ${state.queue.length}</span>
         </div>
 
+        ${modeCue ? `<div class="card-mode-cue">${modeCue}</div>` : ''}
+
         ${card.art ? renderCardArt(card.art) : ''}
 
         <h2 class="card-title">${escapeHtml(card.title)}</h2>
         ${activeLead ? `<p class="card-lead">${activeLead}</p>` : ''}
+        ${card.type === 'kink_pause' ? `<p class="trust-note" style="margin-top:4px;">${ICONS.lock} Nur was zusammenpasst, fließt später unauffällig ein.</p>` : ''}
 
         ${activeParagraphs.length > 0 ? `
           <div class="scene-paragraphs">
@@ -1172,14 +1296,17 @@ function renderPlay() {
         ) : ''}
 
         ${card.durationSeconds ? `
-          <div id="timer-bar" class="timer-bar ${timerState.running ? 'is-running' : ''}">
+          <div id="timer-bar" class="timer-bar ${timerState.running ? 'is-running' : ''} ${timerDone ? 'is-done' : ''}">
             <div class="timer-left">
               <svg class="timer-svg" viewBox="0 0 34 34">
                 <circle class="timer-bg" cx="17" cy="17" r="14" />
                 <circle id="timer-ring" class="timer-fg" cx="17" cy="17" r="14"
                         stroke-dasharray="${circumference.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}" />
               </svg>
-              <div id="timer-readout" class="timer-readout">${formatTime(timerState.remaining)}</div>
+              <div class="stack-xs" style="gap:0;">
+                <div id="timer-readout" class="timer-readout">${formatTime(timerState.remaining)}</div>
+                <span id="timer-done-tag" class="timer-done-tag" ${timerDone ? '' : 'hidden'}>Zeit um</span>
+              </div>
             </div>
             <div class="row">
               <button id="timer-toggle" class="btn btn-secondary btn-sm" data-action="timer-toggle">
@@ -1195,7 +1322,10 @@ function renderPlay() {
     </div>
 
     <div class="action-bar">
-      ${card.type === 'risk' ? (
+      ${card.type === 'kink_pause' ? `
+        <button class="btn btn-primary" data-action="start-kinks-pause">Kurze Pause starten</button>
+        <button class="btn btn-ghost" data-action="skip-card">Erstmal überspringen</button>
+      ` : card.type === 'risk' ? (
         riskChoice ? `
           <button class="btn btn-primary" data-action="${riskChoice === 'stake' ? 'take-risk-stake' : 'next-card'}">
             Erledigt · weiter
@@ -1232,8 +1362,8 @@ function renderStageEnd() {
     <section class="flow-screen">
       <div class="flow-center">
         ${renderCardArt(nextStage ? STAGE_ART[nextStage] : 'slow_flame')}
-        <span class="eyebrow">${nextMeta ? `Nächste Runde · ${nextStage} von 7` : 'Euer Abend'}</span>
-        <h2 class="screen-title">${nextMeta ? nextMeta.title : 'Ihr seid angekommen'}</h2>
+        <span class="eyebrow">${nextMeta ? `Runde ${state.stage} geschafft` : 'Euer Abend'}</span>
+        <h2 class="screen-title">${nextMeta ? `Bereit für ${nextMeta.title}?` : 'Ihr seid angekommen'}</h2>
         <p class="subtitle" style="max-width:330px;">
           ${nextMeta ? nextMeta.intro : 'Legt das Handy jetzt weg – oder zieht noch eine frische Karte.'}
         </p>
@@ -1297,8 +1427,8 @@ function renderMenuModal() {
               ${ICONS.spark} Weiter zu: ${STAGES[nextStage - 1].title}
             </button>
           ` : ''}
-          <button class="btn btn-secondary" data-action="recheck-kinks" data-stage="${recheckStage}">
-            ${ICONS.lock} Private Kärtchen &amp; Vorlieben anpassen
+          <button class="btn btn-secondary" data-action="open-kinks-only">
+            ${ICONS.lock} Vorlieben geheim anpassen
           </button>
           ${state.stage > 1 ? `
             <button class="btn btn-ghost" data-action="step-down">
@@ -1337,7 +1467,7 @@ function renderMenuModal() {
 let swipeAnimLock = false;
 
 function triggerAnimatedSwipe(accepted) {
-  const isTutorialSwipe = view === 'tutorial' && tutorialStep === 1;
+  const isTutorialSwipe = view === 'tutorial' && tutorialStep === 2;
   if (swipeAnimLock || (view !== 'stage_checkin' && !isTutorialSwipe)) return;
   const cardEl = appEl.querySelector('[data-swipe-card]');
   const deckEl = appEl.querySelector('[data-swipe-deck]');
@@ -1346,7 +1476,7 @@ function triggerAnimatedSwipe(accepted) {
       tutorialSwipeNote = accepted
         ? 'Genau so – ein Ja zählt nur, wenn die anderen auch mitziehen.'
         : 'Genau so – ein Nein bleibt immer geheim, ohne jede Erklärung.';
-      tutorialStep = 2;
+      tutorialStep = 3;
       render();
     } else {
       answerSwipeCard(accepted);
@@ -1366,7 +1496,7 @@ function triggerAnimatedSwipe(accepted) {
       tutorialSwipeNote = accepted
         ? 'Genau so – ein Ja zählt nur, wenn die anderen auch mitziehen.'
         : 'Genau so – ein Nein bleibt immer geheim, ohne jede Erklärung.';
-      tutorialStep = 2;
+      tutorialStep = 3;
       render();
     } else {
       answerSwipeCard(accepted);
@@ -1377,7 +1507,7 @@ function triggerAnimatedSwipe(accepted) {
 let activeDrag = null;
 
 appEl.addEventListener('pointerdown', (e) => {
-  if (swipeAnimLock || (view !== 'stage_checkin' && !(view === 'tutorial' && tutorialStep === 1))) return;
+  if (swipeAnimLock || (view !== 'stage_checkin' && !(view === 'tutorial' && tutorialStep === 2))) return;
   const cardEl = e.target.closest('[data-swipe-card]');
   if (!cardEl) return;
   activeDrag = {
@@ -1458,7 +1588,7 @@ function render() {
     case 'stage_preview': html = renderStagePreview(); break;
     case 'shield': html = renderShield(); break;
     case 'base_checkin': html = renderBaseCheckin(); break;
-    case 'base_kinks': html = renderBaseKinks(); break;
+    case 'kinks_checkin': html = renderKinksCheckin(); break;
     case 'stage_checkin': html = renderStageCheckin(); break;
     case 'stage_checkin_stay': html = renderStageCheckinStay(); break;
     case 'stage_checkin_veto': html = renderStageCheckinVeto(); break;
@@ -1505,7 +1635,7 @@ appEl.addEventListener('click', (e) => {
       render();
       break;
     case 'tutorial-next':
-      tutorialStep = Math.min(2, tutorialStep + 1);
+      tutorialStep = Math.min(3, tutorialStep + 1);
       render();
       break;
     case 'tutorial-swipe-yes':
@@ -1568,14 +1698,12 @@ appEl.addEventListener('click', (e) => {
       render();
       break;
 
-    case 'base-next-kinks':
-      view = 'base_kinks';
-      render();
+    case 'start-kinks-pause':
+      startKinksCheckin({ advancePauseCard: true });
       break;
 
-    case 'base-back-contact':
-      view = 'base_checkin';
-      render();
+    case 'open-kinks-only':
+      startKinksCheckin({ advancePauseCard: false });
       break;
 
     case 'swipe-yes':
