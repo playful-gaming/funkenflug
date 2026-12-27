@@ -560,14 +560,72 @@ button:disabled {
 .tutorial-spark-card {
   width: 100%;
   max-width: 320px;
-  padding: 16px 18px;
-  border-radius: 20px;
+  padding: 14px 16px;
+  border-radius: 18px;
   background: linear-gradient(180deg, #22171a 0%, #160f13 100%);
-  border: 1px solid rgba(226, 180, 134, 0.36);
+  border: 1px solid rgba(226, 180, 134, 0.34);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   text-align: left;
+}
+
+.tutorial-veto-card {
+  width: 100%;
+  max-width: 320px;
+  position: relative;
+  padding: 13px 15px 13px 17px;
+  border-radius: 18px;
+  background: rgba(208, 108, 124, 0.065);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+  overflow: hidden;
+}
+
+.tutorial-veto-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 3px;
+  background: rgba(223, 111, 128, 0.58);
+}
+
+.tutorial-flow {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  text-align: left;
+}
+
+.tutorial-flow-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--surface-soft);
+}
+
+.tutorial-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(226, 180, 134, 0.14);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
 }
 
 .tutorial-feedback {
@@ -694,6 +752,42 @@ button:disabled {
 .timer-bar.is-running {
   background: var(--accent-soft);
   box-shadow: inset 0 0 0 1px rgba(226, 180, 134, 0.24);
+}
+
+.timer-bar.is-done {
+  background: rgba(226, 180, 134, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(226, 180, 134, 0.48);
+}
+
+.timer-done-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.card-mode-cue {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  background: rgba(246, 237, 228, 0.045);
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+
+.card-mode-cue::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.85;
 }
 
 .timer-left {
